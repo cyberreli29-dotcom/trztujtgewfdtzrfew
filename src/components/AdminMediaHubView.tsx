@@ -13,6 +13,7 @@ import {
   Link2,
   Loader2,
   Music,
+  Presentation,
   RefreshCw,
   ShieldCheck,
   StickyNote,
@@ -21,7 +22,9 @@ import {
 } from 'lucide-react';
 import { SUBJECTS, SUBJECT_MAP } from '../constants/subjects';
 import type { SubjectId, TeacherSubjectId, TestItem } from '../types';
+import { getMaterialBadgeInfo } from '../utils/materialTypes';
 import { getHighlightedSubjectIds, inferSubjectFromUnitId } from '../utils/teacherSubjects';
+import { UploadedPptxViewerModal } from './studio/UploadedPptxViewerModal';
 import {
   deleteUnitAudio,
   saveUnitAudio,
@@ -124,6 +127,7 @@ export function AdminMediaHubView({
   const [matErr, setMatErr] = useState<string | null>(null);
   const [dragMatOver, setDragMatOver] = useState(false);
   const [busyItemId, setBusyItemId] = useState<string | null>(null);
+  const [previewPptxItem, setPreviewPptxItem] = useState<AdminMaterialItem | null>(null);
   const materialFileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -880,30 +884,48 @@ export function AdminMediaHubView({
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {visibleMaterials.map((item) => {
-                const CategoryIcon =
-                  item.category === 'audio'
-                    ? Music
-                    : item.category === 'video'
-                    ? Film
-                    : item.category === 'image'
-                    ? ImageIcon
-                    : item.category === 'note'
-                    ? StickyNote
-                    : FileText;
+                const badge = getMaterialBadgeInfo(item);
+                const CategoryIcon = badge.isPowerPoint
+                  ? Presentation
+                  : item.category === 'audio'
+                  ? Music
+                  : item.category === 'video'
+                  ? Film
+                  : item.category === 'image'
+                  ? ImageIcon
+                  : item.category === 'note'
+                  ? StickyNote
+                  : FileText;
 
                 return (
                   <article
                     key={item.id}
+                    data-material-kind={badge.kind}
                     className="rounded-2xl border border-[#d8e6df] bg-[#f9fbfa] p-4 flex flex-col justify-between gap-3"
                   >
                     <div className="space-y-2">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="w-8 h-8 rounded-xl bg-white border border-[#d8e6df] text-[#0d9488] flex items-center justify-center shrink-0">
+                          <span
+                            className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 ${
+                              badge.isPowerPoint
+                                ? 'bg-amber-50 border-amber-200 text-amber-700'
+                                : 'bg-white border-[#d8e6df] text-[#0d9488]'
+                            }`}
+                          >
                             <CategoryIcon className="w-4 h-4" />
                           </span>
                           <div className="min-w-0">
-                            <h5 className="font-display font-bold text-sm text-[#0b2545] truncate">
+                            <span
+                              className={`inline-block px-2 py-0.5 rounded-md text-[10px] font-bold border ${
+                                badge.isPowerPoint
+                                  ? 'bg-amber-50 border-amber-200 text-amber-800'
+                                  : 'bg-white border-slate-200 text-slate-600'
+                              }`}
+                            >
+                              {badge.badgeLabel}
+                            </span>
+                            <h5 className="font-display font-bold text-sm text-[#0b2545] truncate mt-0.5">
                               {item.title}
                             </h5>
                             <p className="text-[11px] font-mono text-slate-500 tabular-nums">
@@ -962,16 +984,24 @@ export function AdminMediaHubView({
 
                     <div className="pt-2.5 border-t border-slate-200/70 flex items-center justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-2 flex-wrap">
+                        {badge.canPreviewSlides && (
+                          <button
+                            type="button"
+                            onClick={() => setPreviewPptxItem(item)}
+                            className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-3 rounded-xl bg-gradient-to-r from-[#0b2545] to-[#0d9488] hover:opacity-95 text-white text-xs font-bold cursor-pointer"
+                          >
+                            <Eye className="w-3.5 h-3.5 text-amber-300" />
+                            <span>Folien ansehen</span>
+                          </button>
+                        )}
                         {item.url && (
                           <a
                             href={item.url}
                             download={item.fileName || undefined}
-                            target="_blank"
-                            rel="noopener noreferrer"
                             className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-3 rounded-xl bg-white border border-slate-200 hover:border-[#0d9488] text-xs font-bold text-[#0b2545]"
                           >
                             <Download className="w-3.5 h-3.5 text-[#0d9488]" />
-                            <span>Öffnen</span>
+                            <span>Herunterladen</span>
                           </a>
                         )}
                         {item.externalUrl && (
@@ -1025,6 +1055,11 @@ export function AdminMediaHubView({
           )}
         </div>
       </div>
+
+      <UploadedPptxViewerModal
+        item={previewPptxItem}
+        onClose={() => setPreviewPptxItem(null)}
+      />
     </section>
   );
 }

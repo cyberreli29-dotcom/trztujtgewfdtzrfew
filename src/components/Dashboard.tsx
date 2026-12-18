@@ -1283,19 +1283,21 @@ export function Dashboard() {
             isCloudAdmin={hasCloudAdminAccess}
             isTeacher={isTeacher}
             teacherSubject={teacherSession?.subject || null}
+            ownedTeacherSubjects={ownedTeacherSubjects}
             linkedGoogleEmail={user?.email || null}
             isEarlyAccess={isEarlyAccess}
             isTeacherSession={isTeacher && !user}
             onRequestLogin={logout}
             onLinkGoogle={loginWithGoogle}
             onActivateTeacher={
-              user && !isTeacher && !hasCloudAdminAccess
+              user && !isEarlyAccess
                 ? async (subject, password) => {
                     const nextDir = await activateTeacherForSignedInUser({
                       subject,
                       password,
                     });
                     setTeacherDirectory(nextDir);
+                    await loadPublicMaterials();
                   }
                 : undefined
             }

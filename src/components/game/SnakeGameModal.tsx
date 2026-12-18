@@ -31,10 +31,12 @@ import {
   shouldOpenMouthTowardFood,
   SNAKE_DEFAULT_CONFIG,
   SNAKE_QUIZ_COUNTDOWN_TOTAL_SEC,
+  stepSnakeSwipeGesture,
   stepSnakeTick,
   type GridPoint,
   type SnakeDirection,
   type SnakeState,
+  type SnakeSwipeAnchor,
 } from '../../game/snakeEngine';
 import {
   preloadSnakeSprites,
@@ -247,7 +249,19 @@ export function SnakeGameModal({
   const quizCursorRef = useRef(0);
   const questionPoolRef = useRef<GameQuestion[]>([]);
   const highScoreRef = useRef(highScore);
-  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const swipeAnchorRef = useRef<SnakeSwipeAnchor | null>(null);
+  const activeSwipePointerIdRef = useRef<number | null>(null);
+  const dpadPointerIdRef = useRef<number | null>(null);
+  const [activeSwipeDir, setActiveSwipeDir] = useState<SnakeDirection | null>(null);
+  const swipeFeedbackTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (swipeFeedbackTimerRef.current !== null) {
+        window.clearTimeout(swipeFeedbackTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     highScoreRef.current = highScore;
@@ -596,25 +610,95 @@ export function SnakeGameModal({
     handleContinueAfterQuiz,
   ]);
 
-  const handleTouchStart = useCallback((e: React.TouchEvent<HTMLCanvasElement>) => {
-    if (e.touches.length === 0) return;
-    touchStartRef.current = {
-      x: e.touches[0].clientX,
-      y: e.touches[0].clientY,
-    };
+  const applyControlDirection = useCallback((dir: SnakeDirection) => {
+    if (screenRef.current !== 'PLAYING') return;
+    const nextSim = enqueueSnakeDirection(simRef.current, dir);
+    const accepted = nextSim !== simRef.current || nextSim.dir === dir;
+    simRef.current = nextSim;
+    if (accepted) {
+      setActiveSwipeDir(dir);
+      if (swipeFeedbackTimerRef.current !== null) {
+        window.clearTimeout(swipeFeedbackTimerRef.current);
+      }
+      swipeFeedbackTimerRef.current = window.setTimeout(() => {
+        setActiveSwipeDir(null);
+        swipeFeedbackTimerRef.current = null;
+      }, 210);
+    }
   }, []);
 
-  const handleTouchEnd = useCallback((e: React.TouchEvent<HTMLCanvasElement>) => {
-    const start = touchStartRef.current;
-    touchStartRef.current = null;
-    if (!start || e.changedTouches.length === 0 || screenRef.current !== 'PLAYING') return;
-    const dx = e.changedTouches[0].clientX - start.x;
-    const dy = e.changedTouches[0].clientY - start.y;
-    if (Math.hypot(dx, dy) < 18) return;
-    const swipeDir: SnakeDirection =
-      Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'RIGHT' : 'LEFT') : dy > 0 ? 'DOWN' : 'UP';
-    simRef.current = enqueueSnakeDirection(simRef.current, swipeDir);
+  const handleStagePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (screenRef.current !== 'PLAYING') return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if ((e.target as HTMLElement | null)?.closest('button, a, input, select')) return;
+    if (activeSwipePointerIdRef.current !== null && activeSwipePointerIdRef.current !== e.pointerId) {
+      return;
+    }
+    activeSwipePointerIdRef.current = e.pointerId;
+    swipeAnchorRef.current = {
+      x: e.clientX,
+      y: e.clientY,
+      hasTriggeredFirst: false,
+    };
+    try {
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    } catch {
+      // ignore synthetic pointer events without active pointerId
+    }
   }, []);
+
+  const handleStagePointerMove = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (
+        screenRef.current !== 'PLAYING' ||
+        activeSwipePointerIdRef.current !== e.pointerId ||
+        !swipeAnchorRef.current
+      ) {
+        return;
+      }
+      const res = stepSnakeSwipeGesture(swipeAnchorRef.current, e.clientX, e.clientY, 18, 24);
+      swipeAnchorRef.current = res.anchor;
+      if (res.direction) {
+        applyControlDirection(res.direction);
+      }
+    },
+    [applyControlDirection]
+  );
+
+  const handleStagePointerEnd = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>, cancelled = false) => {
+      if (activeSwipePointerIdRef.current !== e.pointerId) return;
+      const anchor = swipeAnchorRef.current;
+      activeSwipePointerIdRef.current = null;
+      swipeAnchorRef.current = null;
+      try {
+        if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // ignore release errors
+      }
+      if (!cancelled && anchor && !anchor.hasTriggeredFirst && screenRef.current === 'PLAYING') {
+        const res = stepSnakeSwipeGesture(anchor, e.clientX, e.clientY, 16, 24);
+        if (res.direction) {
+          applyControlDirection(res.direction);
+        }
+      }
+    },
+    [applyControlDirection]
+  );
+
+  const handleDpadElementAtPoint = useCallback(
+    (clientX: number, clientY: number) => {
+      const el = document.elementFromPoint(clientX, clientY);
+      const btn = el?.closest?.('[data-dpad-dir]') as HTMLElement | null;
+      const dir = btn?.dataset?.dpadDir as SnakeDirection | undefined;
+      if (dir) {
+        applyControlDirection(dir);
+      }
+    },
+    [applyControlDirection]
+  );
 
   // Main renderer
   const drawBoardFrame = useCallback(
@@ -1279,7 +1363,8 @@ export function SnakeGameModal({
       data-food={hudGridMeta.food}
       data-dir={hudGridMeta.dir}
       data-segments={hudGridMeta.segments}
-      className="fixed inset-0 z-50 bg-[#0b2545] flex flex-col overflow-hidden select-none"
+      data-active-swipe={activeSwipeDir || ''}
+      className="fixed inset-0 z-50 bg-[#0b2545] flex flex-col overflow-hidden overscroll-none select-none"
       role="dialog"
       aria-modal="true"
       aria-label="3BT1 Lab-Snake Lernspiel"
@@ -1419,7 +1504,12 @@ export function SnakeGameModal({
       {/* Center Playfield Stage */}
       <div
         ref={stageRef}
-        className="relative flex-1 flex items-center justify-center p-2.5 sm:p-4 overflow-hidden bg-[#06182c]"
+        data-testid="snake-swipe-stage"
+        onPointerDown={handleStagePointerDown}
+        onPointerMove={handleStagePointerMove}
+        onPointerUp={(e) => handleStagePointerEnd(e, false)}
+        onPointerCancel={(e) => handleStagePointerEnd(e, true)}
+        className="relative flex-1 flex items-center justify-center p-2.5 sm:p-4 overflow-hidden overscroll-none touch-none bg-[#06182c]"
       >
         {/* Non-stretched Jungle & DNA Bio-Lab Backdrop strictly behind the chessboard */}
         <div
@@ -1435,12 +1525,14 @@ export function SnakeGameModal({
           <div className="absolute inset-0 bg-gradient-to-b from-[#06182c]/40 via-[#06182c]/18 to-[#06182c]/50" />
         </div>
 
-        <div className="relative z-10 rounded-2xl p-1.5 bg-[#07182d]/92 border-2 border-emerald-300/60 shadow-[0_18px_50px_rgba(4,16,32,0.75)]">
+        <div
+          className={`relative z-10 rounded-2xl p-1.5 bg-[#07182d]/92 border-2 transition-colors duration-150 shadow-[0_18px_50px_rgba(4,16,32,0.75)] ${
+            activeSwipeDir ? 'border-emerald-300' : 'border-emerald-300/60'
+          }`}
+        >
           <canvas
             ref={canvasRef}
             data-testid="snake-canvas"
-            onTouchStart={handleTouchStart}
-            onTouchEnd={handleTouchEnd}
             className="block rounded-xl touch-none"
           />
 
@@ -1482,7 +1574,7 @@ export function SnakeGameModal({
 
         {/* Title Screen Overlay with user's bespoke Bio-Snake Start Banners */}
         {screenState === 'READY' && (
-          <div className="absolute inset-0 z-20 bg-[#081b33]/92 flex items-center justify-center p-3.5 sm:p-6 overflow-y-auto">
+          <div className="absolute inset-0 z-20 bg-[#081b33]/92 flex items-center justify-center p-3.5 sm:p-6 overflow-y-auto touch-pan-y">
             <div className="w-full max-w-2xl max-h-[calc(100dvh-6.5rem)] overflow-y-auto my-auto rounded-3xl bg-white border border-[#d8e6df] shadow-2xl text-center">
               <button
                 type="button"
@@ -1522,7 +1614,7 @@ export function SnakeGameModal({
                   W / A / S / D Steuern · P Pause · R Neustart · Enter / Leertaste Start
                 </p>
                 <p className="sm:hidden text-xs font-medium text-slate-500">
-                  Wischen auf dem Feld oder Steuerkreuz unten benutzen
+                  Überall wischen (rechts, unten, links, hoch) oder Steuerkreuz nutzen
                 </p>
               </div>
             </div>
@@ -1531,7 +1623,7 @@ export function SnakeGameModal({
 
         {/* Pause Modal */}
         {screenState === 'PAUSED' && (
-          <div className="absolute inset-0 z-20 bg-[#081b33]/80 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="absolute inset-0 z-20 bg-[#081b33]/80 flex items-center justify-center p-4 overflow-y-auto touch-pan-y">
             <div className="w-full max-w-sm max-h-[calc(100dvh-6.5rem)] overflow-y-auto my-auto rounded-3xl bg-white border border-[#d8e6df] p-5 sm:p-6 shadow-2xl text-center space-y-4">
               <h2 className="font-display text-2xl font-extrabold text-[#0b2545]">
                 Spiel pausiert
@@ -1572,7 +1664,7 @@ export function SnakeGameModal({
 
         {/* 5-Erlenmeyer Quiz Checkpoint Modal */}
         {screenState === 'QUIZ_GATE' && activeQuestion && (
-          <div className="absolute inset-0 z-20 bg-[#081b33]/88 flex items-center justify-center p-3.5 sm:p-6 overflow-y-auto">
+          <div className="absolute inset-0 z-20 bg-[#081b33]/88 flex items-center justify-center p-3.5 sm:p-6 overflow-y-auto touch-pan-y">
             <div
               id="snake-quiz-modal"
               className="w-full max-w-xl max-h-[calc(100dvh-6.5rem)] overflow-y-auto my-auto rounded-3xl bg-white border border-emerald-300 p-5 sm:p-7 shadow-2xl space-y-4"
@@ -1658,7 +1750,7 @@ export function SnakeGameModal({
 
         {/* Game Over Modal showcasing the flattened K.O. snake expression */}
         {screenState === 'GAME_OVER' && (
-          <div className="absolute inset-0 z-20 bg-[#081b33]/88 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="absolute inset-0 z-20 bg-[#081b33]/88 flex items-center justify-center p-4 overflow-y-auto touch-pan-y">
             <div className="w-full max-w-md max-h-[calc(100dvh-6.5rem)] overflow-y-auto my-auto rounded-3xl bg-white border border-[#d8e6df] p-5 sm:p-7 shadow-2xl text-center space-y-5">
               <div>
                 <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-amber-50 border border-amber-200 p-1.5 mb-2 overflow-hidden">
@@ -1725,28 +1817,48 @@ export function SnakeGameModal({
         )}
       </div>
 
-      {/* Ergonomic Mobile Thumb D-Pad below stage during active gameplay */}
+      {/* Ergonomic Mobile Thumb D-Pad + Swipe Dock during active gameplay */}
       {(screenState === 'PLAYING' || screenState === 'PAUSED' || screenState === 'DYING') && (
         <div
           data-testid="snake-mobile-dpad"
-          className="md:hidden shrink-0 px-4 pt-2 pb-[max(0.65rem,env(safe-area-inset-bottom))] bg-[#081b33] border-t border-emerald-400/20 flex flex-col items-center select-none touch-manipulation"
+          onPointerDown={(e) => {
+            dpadPointerIdRef.current = e.pointerId;
+            handleDpadElementAtPoint(e.clientX, e.clientY);
+          }}
+          onPointerMove={(e) => {
+            if (dpadPointerIdRef.current !== e.pointerId) return;
+            handleDpadElementAtPoint(e.clientX, e.clientY);
+          }}
+          onPointerUp={(e) => {
+            if (dpadPointerIdRef.current === e.pointerId) {
+              dpadPointerIdRef.current = null;
+            }
+          }}
+          onPointerCancel={(e) => {
+            if (dpadPointerIdRef.current === e.pointerId) {
+              dpadPointerIdRef.current = null;
+            }
+          }}
+          className="md:hidden shrink-0 px-4 pt-1.5 pb-[max(0.55rem,env(safe-area-inset-bottom))] bg-[#081b33] border-t border-emerald-400/20 flex flex-col items-center select-none touch-none"
         >
+          <p className="text-[10px] font-semibold text-emerald-200/75 tracking-wide mb-1">
+            Auf dem Feld wischen oder über Tasten gleiten
+          </p>
           <button
             type="button"
             data-testid="snake-dpad-up"
+            data-dpad-dir="UP"
             aria-label="Nach oben steuern"
             onPointerDown={(e) => {
               e.preventDefault();
-              if (screenRef.current === 'PLAYING') {
-                simRef.current = enqueueSnakeDirection(simRef.current, 'UP');
-              }
+              applyControlDirection('UP');
             }}
-            onClick={() => {
-              if (screenRef.current === 'PLAYING') {
-                simRef.current = enqueueSnakeDirection(simRef.current, 'UP');
-              }
-            }}
-            className="w-15 h-12 rounded-2xl bg-white/12 active:bg-[#0d9488] border border-emerald-300/35 text-white flex items-center justify-center shadow-sm cursor-pointer touch-manipulation"
+            onClick={() => applyControlDirection('UP')}
+            className={`w-15 h-11 rounded-2xl border text-white flex items-center justify-center shadow-sm cursor-pointer touch-none transition-transform duration-100 ${
+              activeSwipeDir === 'UP'
+                ? 'bg-[#0d9488] border-emerald-200 scale-95 shadow-[0_0_16px_rgba(16,185,129,0.55)]'
+                : 'bg-white/12 active:bg-[#0d9488] border-emerald-300/35'
+            }`}
           >
             <ArrowUp className="w-6 h-6" />
           </button>
@@ -1754,57 +1866,54 @@ export function SnakeGameModal({
             <button
               type="button"
               data-testid="snake-dpad-left"
+              data-dpad-dir="LEFT"
               aria-label="Nach links steuern"
               onPointerDown={(e) => {
                 e.preventDefault();
-                if (screenRef.current === 'PLAYING') {
-                  simRef.current = enqueueSnakeDirection(simRef.current, 'LEFT');
-                }
+                applyControlDirection('LEFT');
               }}
-              onClick={() => {
-                if (screenRef.current === 'PLAYING') {
-                  simRef.current = enqueueSnakeDirection(simRef.current, 'LEFT');
-                }
-              }}
-              className="w-15 h-12 rounded-2xl bg-white/12 active:bg-[#0d9488] border border-emerald-300/35 text-white flex items-center justify-center shadow-sm cursor-pointer touch-manipulation"
+              onClick={() => applyControlDirection('LEFT')}
+              className={`w-15 h-11 rounded-2xl border text-white flex items-center justify-center shadow-sm cursor-pointer touch-none transition-transform duration-100 ${
+                activeSwipeDir === 'LEFT'
+                  ? 'bg-[#0d9488] border-emerald-200 scale-95 shadow-[0_0_16px_rgba(16,185,129,0.55)]'
+                  : 'bg-white/12 active:bg-[#0d9488] border-emerald-300/35'
+              }`}
             >
               <ArrowLeft className="w-6 h-6" />
             </button>
             <button
               type="button"
               data-testid="snake-dpad-down"
+              data-dpad-dir="DOWN"
               aria-label="Nach unten steuern"
               onPointerDown={(e) => {
                 e.preventDefault();
-                if (screenRef.current === 'PLAYING') {
-                  simRef.current = enqueueSnakeDirection(simRef.current, 'DOWN');
-                }
+                applyControlDirection('DOWN');
               }}
-              onClick={() => {
-                if (screenRef.current === 'PLAYING') {
-                  simRef.current = enqueueSnakeDirection(simRef.current, 'DOWN');
-                }
-              }}
-              className="w-15 h-12 rounded-2xl bg-white/12 active:bg-[#0d9488] border border-emerald-300/35 text-white flex items-center justify-center shadow-sm cursor-pointer touch-manipulation"
+              onClick={() => applyControlDirection('DOWN')}
+              className={`w-15 h-11 rounded-2xl border text-white flex items-center justify-center shadow-sm cursor-pointer touch-none transition-transform duration-100 ${
+                activeSwipeDir === 'DOWN'
+                  ? 'bg-[#0d9488] border-emerald-200 scale-95 shadow-[0_0_16px_rgba(16,185,129,0.55)]'
+                  : 'bg-white/12 active:bg-[#0d9488] border-emerald-300/35'
+              }`}
             >
               <ArrowDown className="w-6 h-6" />
             </button>
             <button
               type="button"
               data-testid="snake-dpad-right"
+              data-dpad-dir="RIGHT"
               aria-label="Nach rechts steuern"
               onPointerDown={(e) => {
                 e.preventDefault();
-                if (screenRef.current === 'PLAYING') {
-                  simRef.current = enqueueSnakeDirection(simRef.current, 'RIGHT');
-                }
+                applyControlDirection('RIGHT');
               }}
-              onClick={() => {
-                if (screenRef.current === 'PLAYING') {
-                  simRef.current = enqueueSnakeDirection(simRef.current, 'RIGHT');
-                }
-              }}
-              className="w-15 h-12 rounded-2xl bg-white/12 active:bg-[#0d9488] border border-emerald-300/35 text-white flex items-center justify-center shadow-sm cursor-pointer touch-manipulation"
+              onClick={() => applyControlDirection('RIGHT')}
+              className={`w-15 h-11 rounded-2xl border text-white flex items-center justify-center shadow-sm cursor-pointer touch-none transition-transform duration-100 ${
+                activeSwipeDir === 'RIGHT'
+                  ? 'bg-[#0d9488] border-emerald-200 scale-95 shadow-[0_0_16px_rgba(16,185,129,0.55)]'
+                  : 'bg-white/12 active:bg-[#0d9488] border-emerald-300/35'
+              }`}
             >
               <ArrowRight className="w-6 h-6" />
             </button>

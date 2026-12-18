@@ -210,6 +210,51 @@ export function enqueueSnakeDirection(
   };
 }
 
+export interface SnakeSwipeAnchor {
+  x: number;
+  y: number;
+  hasTriggeredFirst: boolean;
+}
+
+export interface SnakeSwipeStepResult {
+  anchor: SnakeSwipeAnchor;
+  direction: SnakeDirection | null;
+}
+
+/**
+ * Evaluates a live drag/swipe pointer delta against the current anchor.
+ * Fires immediately once movement crosses `firstThresholdPx` (default 18px)
+ * and re-anchors at the trigger coordinates so a player can chain smooth
+ * L-turns (e.g. swipe RIGHT then DOWN) in a single uninterrupted thumb motion.
+ */
+export function stepSnakeSwipeGesture(
+  anchor: SnakeSwipeAnchor,
+  clientX: number,
+  clientY: number,
+  firstThresholdPx = 18,
+  chainThresholdPx = 24
+): SnakeSwipeStepResult {
+  if (!Number.isFinite(clientX) || !Number.isFinite(clientY)) {
+    return { anchor, direction: null };
+  }
+  const dx = clientX - anchor.x;
+  const dy = clientY - anchor.y;
+  const threshold = anchor.hasTriggeredFirst ? chainThresholdPx : firstThresholdPx;
+  const dist = Math.hypot(dx, dy);
+  if (!Number.isFinite(dist) || dist < threshold) {
+    return { anchor, direction: null };
+  }
+  const direction = directionFromDelta(dx, dy);
+  return {
+    anchor: {
+      x: clientX,
+      y: clientY,
+      hasTriggeredFirst: true,
+    },
+    direction,
+  };
+}
+
 export function spawnErlenmeyerFood(
   cols: number,
   rows: number,

@@ -122,7 +122,7 @@ export function GamesView({
 
             <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
               <span className="text-xs font-semibold text-slate-500">
-                Steuerung: W / A / S / D · Wischen am Handy
+                Steuerung: W / A / S / D · Wischen &amp; Steuerkreuz am Handy
               </span>
               <button
                 type="button"
@@ -198,7 +198,7 @@ export function GamesView({
                 key={`game-unit-${u.id}`}
                 type="button"
                 onClick={() => onLaunchGame(u.id)}
-                className="inline-flex items-center gap-1.5 px-3 min-h-[40px] rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-[#0d9488] text-xs font-bold text-[#0b2545] cursor-pointer transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 min-h-[44px] sm:min-h-[40px] rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-[#0d9488] text-xs font-bold text-[#0b2545] cursor-pointer transition-colors"
               >
                 <Gamepad2 className="w-3.5 h-3.5 text-[#0d9488]" />
                 <span>{resolveUnitButtonLabel(u)}</span>

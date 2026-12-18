@@ -10,6 +10,7 @@ import {
   SNAKE_DEFAULT_CONFIG,
   SNAKE_QUIZ_COUNTDOWN_STEP_SEC,
   SNAKE_QUIZ_COUNTDOWN_TOTAL_SEC,
+  stepSnakeSwipeGesture,
   stepSnakeTick,
   type GridPoint,
   type SnakeDirection,
@@ -191,4 +192,43 @@ test('resolveCountdownDigit steps snappily from 3 -> 2 -> 1 -> null', () => {
   assert.equal(resolveCountdownDigit(0), null);
   assert.equal(resolveCountdownDigit(-0.2), null);
 });
+
+test('stepSnakeSwipeGesture triggers immediately at threshold and chains RIGHT -> DOWN continuously', () => {
+  // Initial anchor
+  let anchor = { x: 100, y: 200, hasTriggeredFirst: false };
+
+  // Micro movement < 18px does not fire
+  const micro = stepSnakeSwipeGesture(anchor, 110, 203);
+  assert.equal(micro.direction, null);
+  assert.equal(micro.anchor.hasTriggeredFirst, false);
+
+  // Swipe DOWN >= 18px fires immediately without finger lift and re-anchors
+  const downStep = stepSnakeSwipeGesture(micro.anchor, 102, 221);
+  assert.equal(downStep.direction, 'DOWN');
+  assert.equal(downStep.anchor.hasTriggeredFirst, true);
+  assert.equal(downStep.anchor.x, 102);
+  assert.equal(downStep.anchor.y, 221);
+  anchor = downStep.anchor;
+
+  // Small wobble < 24px chain threshold is ignored
+  const wobble = stepSnakeSwipeGesture(anchor, 114, 225);
+  assert.equal(wobble.direction, null);
+
+  // Chained continuous flick RIGHT >= 24px fires RIGHT in same gesture
+  const rightStep = stepSnakeSwipeGesture(wobble.anchor, 130, 224);
+  assert.equal(rightStep.direction, 'RIGHT');
+  assert.equal(rightStep.anchor.x, 130);
+  assert.equal(rightStep.anchor.y, 224);
+
+  // Also test UP and LEFT deltas
+  assert.equal(
+    stepSnakeSwipeGesture({ x: 100, y: 100, hasTriggeredFirst: false }, 98, 78).direction,
+    'UP'
+  );
+  assert.equal(
+    stepSnakeSwipeGesture({ x: 100, y: 100, hasTriggeredFirst: false }, 79, 104).direction,
+    'LEFT'
+  );
+});
+
 

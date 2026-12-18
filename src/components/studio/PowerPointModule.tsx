@@ -1,4 +1,4 @@
-import React, { memo, useMemo, useState } from 'react';
+import React, { memo, useMemo, useRef, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -18,6 +18,7 @@ import {
   exportSlidesAsPptx,
   exportSlidesAsZip,
 } from '../../utils/slideExporter';
+import { resolveStudioSwipeDirection } from '../../utils/studioSwipe';
 import {
   resolveUnitPowerPointSlides,
   type ResolvedPowerPointSlide,
@@ -35,10 +36,43 @@ export const PowerPointModule = memo(function PowerPointModule({
   const [zoomedSlide, setZoomedSlide] = useState<ResolvedPowerPointSlide | null>(null);
   const [exportStatus, setExportStatus] = useState<string | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
+  const slideSwipeOriginRef = useRef<{ x: number; y: number; timeMs: number } | null>(null);
 
   const subjectLabel = SUBJECT_MAP[test.subject]?.label || test.subject;
   const safeIndex = Math.min(activeIndex, Math.max(0, slides.length - 1));
   const currentSlide = slides[safeIndex];
+
+  const handleSlideTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (e.touches.length !== 1) {
+      slideSwipeOriginRef.current = null;
+      return;
+    }
+    slideSwipeOriginRef.current = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+      timeMs: Date.now(),
+    };
+  };
+
+  const handleSlideTouchEnd = (
+    e: React.TouchEvent<HTMLDivElement>,
+    syncZoom = false
+  ) => {
+    const origin = slideSwipeOriginRef.current;
+    slideSwipeOriginRef.current = null;
+    if (!origin || e.changedTouches.length === 0 || slides.length <= 1) return;
+    const dx = e.changedTouches[0].clientX - origin.x;
+    const dy = e.changedTouches[0].clientY - origin.y;
+    const dir = resolveStudioSwipeDirection(dx, dy, Date.now() - origin.timeMs);
+    if (dir === 0) return;
+    const nextIdx = Math.max(0, Math.min(slides.length - 1, safeIndex + dir));
+    if (nextIdx !== safeIndex) {
+      setActiveIndex(nextIdx);
+      if (syncZoom) {
+        setZoomedSlide(slides[nextIdx] || null);
+      }
+    }
+  };
 
   const handleExportPptx = async () => {
     if (slides.length === 0 || exportStatus) return;
@@ -239,6 +273,9 @@ export const PowerPointModule = memo(function PowerPointModule({
 
           <div
             draggable
+            data-no-studio-swipe="true"
+            onTouchStart={handleSlideTouchStart}
+            onTouchEnd={(e) => handleSlideTouchEnd(e, false)}
             onDragStart={(e) =>
               attachDraggedAssetToEvent(e, {
                 kind: 'slide',
@@ -386,13 +423,18 @@ export const PowerPointModule = memo(function PowerPointModule({
                   type="button"
                   onClick={() => setZoomedSlide(null)}
                   aria-label="Großansicht schließen"
-                  className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-[#0b2545] cursor-pointer"
+                  className="w-11 h-11 sm:w-9 sm:h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-[#0b2545] cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
             </div>
-            <div className="aspect-[16/9] bg-slate-50">
+            <div
+              data-no-studio-swipe="true"
+              onTouchStart={handleSlideTouchStart}
+              onTouchEnd={(e) => handleSlideTouchEnd(e, true)}
+              className="aspect-[16/9] bg-slate-50"
+            >
               <SlideStageContent
                 slide={zoomedSlide}
                 unitTitle={test.title}

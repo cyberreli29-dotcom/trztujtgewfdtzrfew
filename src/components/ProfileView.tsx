@@ -10,9 +10,9 @@ import {
   AVATAR_MOUTHS,
   AVATAR_OUTFITS,
 } from '../constants/assets';
-import { TEACHER_SUBJECT_OPTIONS } from '../constants/subjects';
+import { SUBJECT_MAP, TEACHER_SUBJECT_OPTIONS } from '../constants/subjects';
 import { setManualAnatomieCustomAvatarPreference } from '../services/firestoreService';
-import type { AvatarConfig, PublicProfile, TeacherSubjectId } from '../types';
+import type { AvatarConfig, PublicProfile, SubjectId, TeacherSubjectId } from '../types';
 import { BLUEPRINT_LIMITS, mapFirebaseAuthError, validateUsernameInput } from '../utils/validation';
 import { AvatarCanvas } from './AvatarCanvas';
 import { MascotAvatar } from './MascotAvatar';
@@ -24,6 +24,7 @@ interface ProfileViewProps {
   isCloudAdmin?: boolean;
   isTeacher?: boolean;
   teacherSubject?: TeacherSubjectId | null;
+  ownedTeacherSubjects?: TeacherSubjectId[];
   linkedGoogleEmail?: string | null;
   isEarlyAccess?: boolean;
   isTeacherSession?: boolean;
@@ -49,6 +50,7 @@ export function ProfileView({
   isCloudAdmin = isAdmin,
   isTeacher = false,
   teacherSubject: activeTeacherSubject = null,
+  ownedTeacherSubjects = [],
   linkedGoogleEmail = null,
   isEarlyAccess = false,
   isTeacherSession = false,
@@ -319,6 +321,25 @@ export function ProfileView({
               : ''}
             {email}
           </div>
+          {ownedTeacherSubjects.length > 0 && (
+            <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+              {ownedTeacherSubjects.map((subjId) => {
+                const label =
+                  TEACHER_SUBJECT_OPTIONS.find((opt) => opt.id === subjId)?.label ||
+                  SUBJECT_MAP[subjId as SubjectId]?.label ||
+                  subjId;
+                return (
+                  <span
+                    key={subjId}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-50 text-[#065f46] text-[11px] font-bold teacher-subject-glow"
+                  >
+                    <GraduationCap className="w-3.5 h-3.5 text-[#0d9488]" />
+                    <span>Dein Fach: {label}</span>
+                  </span>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         <div className="bg-white rounded-3xl p-5 sm:p-7 border border-[#d8e6df] shadow-sm">
@@ -617,17 +638,21 @@ export function ProfileView({
             </button>
           )}
 
-          {!isEarlyAccess && !isTeacherSession && !isTeacher && !isCloudAdmin && onActivateTeacher && (
+          {!isEarlyAccess && !isTeacherSession && onActivateTeacher && (
             <form
               onSubmit={(e) => void handleActivateTeacherSubmit(e)}
               className="mt-6 pt-5 border-t border-slate-200 space-y-3"
             >
               <div className="flex items-center gap-2 text-sm font-bold text-[#0b2545]">
                 <GraduationCap className="w-4 h-4 text-[#0d9488]" />
-                <span>Du bist Lehrkraft? Lehrer-Zugang für dieses Konto aktivieren</span>
+                <span>
+                  {ownedTeacherSubjects.length > 0
+                    ? 'Weiteres Unterrichtsfach freischalten'
+                    : 'Du bist Lehrkraft? Lehrer-Zugang für dieses Konto aktivieren'}
+                </span>
               </div>
               <p className="text-xs text-slate-500">
-                Verknüpft dein bereits angemeldetes Konto ({email}) direkt mit dem Lehrer-Upload – Avatar &amp; Aktivität bleiben sofort für den Admin sichtbar.
+                Verknüpft dein bereits angemeldetes Konto ({email}) mit deinem Fach – danach leuchtet dein Fach direkt auf und du kannst PowerPoints &amp; Unterlagen hochladen.
               </p>
               {teacherActivateError && (
                 <div className="px-3 py-2 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">

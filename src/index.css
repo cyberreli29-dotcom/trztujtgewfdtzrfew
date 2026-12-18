@@ -309,16 +309,22 @@
 
 @keyframes teacherSubjectAura {
   0%, 100% {
-    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.72), 0 0 18px rgba(20, 184, 166, 0.45), 0 0 28px rgba(250, 204, 21, 0.2);
+    box-shadow:
+      0 0 0 2px rgba(16, 185, 129, 0.85),
+      0 0 14px rgba(16, 185, 129, 0.55),
+      0 0 26px rgba(250, 204, 21, 0.35);
   }
   50% {
-    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.98), 0 0 28px rgba(20, 184, 166, 0.75), 0 0 42px rgba(250, 204, 21, 0.36);
+    box-shadow:
+      0 0 0 3px rgba(52, 211, 153, 1),
+      0 0 22px rgba(16, 185, 129, 0.85),
+      0 0 38px rgba(250, 204, 21, 0.55);
   }
 }
 
 .teacher-subject-glow {
   border-color: #10b981 !important;
-  animation: teacherSubjectAura 2s ease-in-out infinite;
+  animation: teacherSubjectAura 1.8s ease-in-out infinite;
 }
 
 @keyframes snakeCountPop {

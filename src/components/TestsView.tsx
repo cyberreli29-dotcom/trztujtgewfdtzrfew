@@ -48,9 +48,11 @@ import {
   filterMaterialsForSubject,
   getHighlightedSubjectIds,
 } from '../utils/teacherSubjects';
+import { getMaterialBadgeInfo } from '../utils/materialTypes';
 import { filterTestsBySubject } from '../utils/validation';
 import { MascotAvatar } from './MascotAvatar';
 import type { StudioStepId } from './studio/LearningUnitStudio';
+import { UploadedPptxViewerModal } from './studio/UploadedPptxViewerModal';
 
 interface TestsViewProps {
   tests: TestItem[];
@@ -223,8 +225,12 @@ export function TestsView({
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const dropFileInputRef = useRef<HTMLInputElement | null>(null);
+  const pptxFileInputRef = useRef<HTMLInputElement | null>(null);
+  const filterStripRef = useRef<HTMLDivElement | null>(null);
+  const subjectChipRefs = useRef<Partial<Record<SubjectId, HTMLButtonElement | null>>>({});
   const [dropDragActive, setDropDragActive] = useState(false);
   const [dropUnitId, setDropUnitId] = useState<string>('');
+  const [dropMaterialTitle, setDropMaterialTitle] = useState('');
   const [dropBusy, setDropBusy] = useState(false);
   const [dropProgress, setDropProgress] = useState(0);
   const [dropStatusText, setDropStatusText] = useState<string>('');
@@ -236,6 +242,7 @@ export function TestsView({
   const [noteDesc, setNoteDesc] = useState('');
   const [noteUrl, setNoteUrl] = useState('');
   const [deletingMaterialId, setDeletingMaterialId] = useState<string | null>(null);
+  const [previewPptxItem, setPreviewPptxItem] = useState<AdminMaterialItem | null>(null);
 
   useEffect(() => {
     if (!highlightedKey) {
@@ -251,7 +258,24 @@ export function TestsView({
   }, [highlightedKey, highlightedSubjectIds, selectedSubject]);
 
   useEffect(() => {
+    const strip = filterStripRef.current;
+    const activeChip = subjectChipRefs.current[selectedSubject];
+    if (!strip || !activeChip) return;
+    if (strip.scrollWidth <= strip.clientWidth + 2) return;
+    const targetLeft = Math.max(
+      0,
+      activeChip.offsetLeft - strip.clientWidth / 2 + activeChip.clientWidth / 2
+    );
+    if (typeof strip.scrollTo === 'function') {
+      strip.scrollTo({ left: targetLeft, behavior: 'smooth' });
+    } else {
+      strip.scrollLeft = targetLeft;
+    }
+  }, [selectedSubject, highlightedKey]);
+
+  useEffect(() => {
     setDropUnitId('');
+    setDropMaterialTitle('');
     setDropError(null);
     setDropSuccess(null);
     setDropDragActive(false);
@@ -309,17 +333,24 @@ export function TestsView({
     setDropProgress(0);
 
     let uploadedCount = 0;
+    const customTitle = dropMaterialTitle.trim();
     try {
       for (let i = 0; i < files.length; i += 1) {
         const file = files[i];
         const baseName = file.name.replace(/\.[^/.]+$/, '').trim() || file.name;
+        const resolvedTitle =
+          customTitle && files.length === 1
+            ? customTitle
+            : customTitle
+            ? `${customTitle} (${i + 1})`
+            : baseName;
         setDropStatusText(
           `${i + 1}/${files.length}: ${file.name} wird hochgeladen...`
         );
         await uploadAdminMaterialFile(
           {
             file,
-            title: baseName.slice(0, 120),
+            title: resolvedTitle.slice(0, 120),
             description: '',
             subject: selectedSubject,
             unitId: dropUnitId || null,
@@ -333,10 +364,11 @@ export function TestsView({
         uploadedCount += 1;
       }
 
+      setDropMaterialTitle('');
       setDropSuccess(
         uploadedCount === 1
-          ? `„${files[0].name}“ wurde direkt in ${activeSubjectMeta?.label || selectedSubject} abgelegt.`
-          : `${uploadedCount} Dateien wurden direkt in ${activeSubjectMeta?.label || selectedSubject} abgelegt.`
+          ? `„${customTitle || files[0].name}“ wurde direkt in ${activeSubjectMeta?.label || selectedSubject} hochgeladen und für deine Klasse freigeschaltet.`
+          : `${uploadedCount} Dateien wurden direkt in ${activeSubjectMeta?.label || selectedSubject} hochgeladen.`
       );
       await onMaterialsChanged?.();
     } catch (err) {
@@ -478,8 +510,9 @@ export function TestsView({
 
       {/* Fachauswahl — eigenes Lehrerfach leuchtet direkt auf */}
       <div
+        ref={filterStripRef}
         id="test-filters"
-        className="flex sm:flex-wrap gap-2 overflow-x-auto sm:overflow-visible no-scrollbar -mx-3.5 px-3.5 scroll-px-3.5 sm:mx-0 sm:px-0 pb-1.5 pt-1"
+        className="flex sm:flex-wrap gap-2.5 overflow-x-auto sm:overflow-visible no-scrollbar -mx-3.5 px-4 scroll-px-4 sm:mx-0 sm:px-0 py-3 sm:py-2"
         role="group"
         aria-label="Fach auswählen"
       >
@@ -490,6 +523,9 @@ export function TestsView({
           return (
             <button
               key={subj.id}
+              ref={(el) => {
+                subjectChipRefs.current[subj.id] = el;
+              }}
               type="button"
               data-teacher-owned={isTeacherOwned ? 'true' : 'false'}
               onClick={() => {
@@ -509,7 +545,7 @@ export function TestsView({
               {isTeacherOwned && (
                 <GraduationCap
                   className={`w-4 h-4 shrink-0 ${
-                    isSelected ? 'text-emerald-200' : 'text-[#0d9488]'
+                    isSelected ? 'text-amber-300' : 'text-[#0d9488]'
                   }`}
                 />
               )}
@@ -518,8 +554,8 @@ export function TestsView({
                 <span
                   className={`px-1.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wide ${
                     isSelected
-                      ? 'bg-white/20 text-emerald-100'
-                      : 'bg-emerald-600/20 text-[#0f766e]'
+                      ? 'bg-amber-300/25 text-amber-200 border border-amber-200/40'
+                      : 'bg-emerald-600/20 text-[#065f46]'
                   }`}
                 >
                   Dein Fach
@@ -661,14 +697,29 @@ export function TestsView({
               }
             }}
             onDrop={handleDropZoneDrop}
-            className={`rounded-2xl border-2 border-dashed p-6 sm:p-8 text-center transition-all ${
+            className={`rounded-2xl border-2 border-dashed p-5 sm:p-7 text-center transition-all ${
               dropDragActive
                 ? 'border-[#0d9488] bg-emerald-100/70 scale-[1.005]'
                 : 'border-emerald-300 bg-white/90 hover:border-[#0d9488]'
             }`}
           >
             <input
+              ref={pptxFileInputRef}
+              id="teacher-pptx-file-input"
+              type="file"
+              multiple
+              accept=".pptx,.ppt,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.ms-powerpoint"
+              onChange={(e) => {
+                if (e.target.files && e.target.files.length > 0) {
+                  void handleUploadDroppedFiles(e.target.files);
+                }
+                e.target.value = '';
+              }}
+              className="hidden"
+            />
+            <input
               ref={dropFileInputRef}
+              id="teacher-all-file-input"
               type="file"
               multiple
               accept={TEACHER_DROP_ACCEPT}
@@ -695,25 +746,48 @@ export function TestsView({
                 </div>
               </div>
             ) : (
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 text-[#0d9488] flex items-center justify-center mx-auto">
-                  <Upload className="w-6 h-6" />
+                  <Presentation className="w-6 h-6" />
                 </div>
                 <p className="text-sm sm:text-base font-bold text-[#0b2545]">
-                  Dateien für {activeSubjectMeta?.label || selectedSubject} hierhin ziehen &amp; ablegen
+                  PowerPoints &amp; Unterlagen für {activeSubjectMeta?.label || selectedSubject} hierhin ziehen
                 </p>
                 <p className="text-xs text-slate-500 max-w-lg mx-auto">
-                  Unterstützt: PDF, PowerPoint (.pptx), Word (.docx), MP3/Audio, Bilder &amp; MP4-Videos
+                  PowerPoint (.pptx / .ppt) wird direkt im Klassen-Viewer abspielbar · außerdem PDF, Word (.docx), MP3/Audio, Bilder &amp; MP4
                 </p>
-                <button
-                  type="button"
-                  id="teacher-dropzone-browse-btn"
-                  onClick={() => dropFileInputRef.current?.click()}
-                  className="inline-flex items-center gap-2 min-h-[42px] px-4 rounded-xl bg-[#0b2545] hover:bg-[#133868] text-white text-xs sm:text-sm font-bold cursor-pointer transition-colors"
-                >
-                  <Upload className="w-4 h-4" />
-                  <span>Unterlagen auswählen</span>
-                </button>
+                <div className="max-w-md mx-auto">
+                  <input
+                    id="teacher-drop-title-input"
+                    type="text"
+                    maxLength={120}
+                    value={dropMaterialTitle}
+                    onChange={(e) => setDropMaterialTitle(e.target.value)}
+                    placeholder={`Optionaler Titel (z. B. Folien ${activeSubjectMeta?.label || ''})`}
+                    className="w-full min-h-[42px] px-3.5 py-2 border border-slate-300 rounded-xl text-base sm:text-xs bg-white focus:outline-none focus:border-[#0d9488]"
+                  />
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-2.5 pt-0.5">
+                  <button
+                    type="button"
+                    id="teacher-pptx-upload-btn"
+                    data-testid="teacher-pptx-upload-btn"
+                    onClick={() => pptxFileInputRef.current?.click()}
+                    className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-xl bg-gradient-to-r from-[#0b2545] to-[#0d9488] hover:opacity-95 text-white text-xs sm:text-sm font-bold cursor-pointer transition-all shadow-xs"
+                  >
+                    <Presentation className="w-4 h-4 text-amber-300" />
+                    <span>PowerPoint (.pptx) hochladen</span>
+                  </button>
+                  <button
+                    type="button"
+                    id="teacher-dropzone-browse-btn"
+                    onClick={() => dropFileInputRef.current?.click()}
+                    className="inline-flex items-center justify-center gap-2 min-h-[44px] px-4 rounded-xl border border-[#d8e6df] bg-white hover:border-[#0d9488] text-[#0b2545] text-xs sm:text-sm font-bold cursor-pointer transition-colors"
+                  >
+                    <Upload className="w-4 h-4 text-[#0d9488]" />
+                    <span>Weitere Dateien</span>
+                  </button>
+                </div>
               </div>
             )}
           </div>
@@ -789,6 +863,186 @@ export function TestsView({
           )}
         </div>
       ) : null}
+
+      {/* Fachbezogene PowerPoints & Unterlagen direkt unter dem Lehrer-Upload sichtbar */}
+      {subjectMaterials.length > 0 && (
+        <section
+          id="subject-materials-section"
+          aria-label={`PowerPoints und Unterlagen in ${activeSubjectMeta?.label || selectedSubject}`}
+          className="bg-white rounded-3xl border border-[#d8e6df] p-5 sm:p-6 shadow-xs space-y-4"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+            <div className="flex items-center gap-2.5">
+              <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-[#0d9488] flex items-center justify-center shrink-0">
+                <Presentation className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="font-display text-lg font-bold text-[#0b2545]">
+                  PowerPoints &amp; Unterlagen in {activeSubjectMeta?.label || selectedSubject} ({subjectMaterials.length})
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Folien direkt im Klassen-Viewer ansehen, Audio abspielen oder herunterladen
+                </p>
+              </div>
+            </div>
+            {(isFullAdmin || isOwnedSubject) && onOpenAdminUpload && (
+              <button
+                type="button"
+                onClick={onOpenAdminUpload}
+                className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl border border-[#d8e6df] bg-[#f7faf9] hover:border-[#0d9488] text-xs font-bold text-[#0b2545] cursor-pointer self-start sm:self-center"
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-[#0d9488]" />
+                <span>Verwalten</span>
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {subjectMaterials.map((item) => {
+              const badge = getMaterialBadgeInfo(item);
+              const Icon = badge.isPowerPoint
+                ? Presentation
+                : item.category === 'audio'
+                ? Music
+                : item.category === 'video'
+                ? Film
+                : item.category === 'image'
+                ? ImageIcon
+                : item.category === 'note'
+                ? StickyNote
+                : FileText;
+
+              return (
+                <article
+                  key={item.id}
+                  data-material-kind={badge.kind}
+                  className="rounded-2xl border border-[#d8e6df] bg-[#f8fbfa] p-4 flex flex-col justify-between gap-3"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${
+                            badge.isPowerPoint
+                              ? 'bg-amber-50 border-amber-200 text-amber-700'
+                              : 'bg-white border-[#d8e6df] text-[#0d9488]'
+                          }`}
+                        >
+                          <Icon className="w-4 h-4" />
+                        </span>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span
+                              className={`px-2 py-0.5 rounded-md text-[10px] font-bold border ${
+                                badge.isPowerPoint
+                                  ? 'bg-amber-50 border-amber-200 text-amber-800'
+                                  : 'bg-white border-slate-200 text-slate-600'
+                              }`}
+                            >
+                              {badge.badgeLabel}
+                            </span>
+                          </div>
+                          <h4 className="font-display font-bold text-sm text-[#0b2545] truncate mt-0.5">
+                            {item.title}
+                          </h4>
+                          {item.fileName && (
+                            <p className="text-[11px] font-mono text-slate-500 truncate">
+                              {item.fileName}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      {canManageSubjectMaterials && (
+                        <button
+                          type="button"
+                          disabled={deletingMaterialId === item.id}
+                          onClick={() => void handleDeleteSharedMaterial(item.id)}
+                          aria-label={`${item.title} löschen`}
+                          className="w-9 h-9 rounded-lg border border-slate-200 bg-white text-slate-500 hover:text-red-600 hover:border-red-200 flex items-center justify-center cursor-pointer shrink-0 disabled:opacity-50"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+
+                    {item.description && (
+                      <p className="text-xs text-slate-600 leading-relaxed whitespace-pre-line">
+                        {item.description}
+                      </p>
+                    )}
+
+                    {item.url && item.category === 'audio' && (
+                      <audio
+                        src={item.url}
+                        controls
+                        preload="metadata"
+                        className="w-full h-10"
+                      />
+                    )}
+
+                    {item.url && item.category === 'video' && (
+                      <video
+                        src={item.url}
+                        controls
+                        playsInline
+                        preload="metadata"
+                        className="w-full max-h-48 rounded-xl bg-slate-950 border border-slate-200"
+                      />
+                    )}
+
+                    {item.url && item.category === 'image' && (
+                      <img
+                        src={item.url}
+                        alt={item.title}
+                        className="w-full max-h-48 object-contain rounded-xl bg-white border border-[#d8e6df]"
+                      />
+                    )}
+                  </div>
+
+                  {(item.url || item.externalUrl) && (
+                    <div className="pt-2 border-t border-slate-200/70 flex items-center gap-2 flex-wrap">
+                      {badge.canPreviewSlides && (
+                        <button
+                          type="button"
+                          data-testid="open-pptx-viewer-btn"
+                          onClick={() => setPreviewPptxItem(item)}
+                          className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl bg-gradient-to-r from-[#0b2545] to-[#0d9488] hover:opacity-95 text-white text-xs font-bold cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5 text-amber-300" />
+                          <span>Folien ansehen</span>
+                        </button>
+                      )}
+                      {item.url && (
+                        <a
+                          href={item.url}
+                          download={item.fileName || undefined}
+                          className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl bg-white border border-slate-200 hover:border-[#0d9488] text-xs font-bold text-[#0b2545]"
+                        >
+                          <Download className="w-3.5 h-3.5 text-[#0d9488]" />
+                          <span>Herunterladen</span>
+                        </a>
+                      )}
+                      {item.externalUrl && (
+                        <a
+                          href={item.externalUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl bg-white border border-slate-200 hover:border-[#0d9488] text-xs font-bold text-[#0b2545]"
+                        >
+                          <Link2 className="w-3.5 h-3.5 text-[#0d9488]" />
+                          <span>Link öffnen</span>
+                          <ExternalLink className="w-3 h-3 text-slate-400" />
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Fach-Workspace Header + Mitschrift schreiben (in jedem Fach verfügbar) */}
       <section
@@ -1469,11 +1723,11 @@ export function TestsView({
         </div>
       )}
 
-      {/* Fachbezogene & freigegebene Unterlagen (öffentlich für die Klasse sichtbar) */}
-      {(subjectMaterials.length > 0 || generalMaterials.length > 0) && (
+      {/* Allgemeine Klassen-Materialien */}
+      {generalMaterials.length > 0 && (
         <section
-          aria-label="Unterlagen und freigegebene Materialien"
-          className="bg-white rounded-3xl border border-[#d8e6df] p-5 sm:p-6 shadow-xs space-y-5"
+          aria-label="Allgemeine Klassen-Materialien"
+          className="bg-white rounded-3xl border border-[#d8e6df] p-5 sm:p-6 shadow-xs space-y-4"
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
             <div className="flex items-center gap-2.5">
@@ -1482,16 +1736,14 @@ export function TestsView({
               </div>
               <div>
                 <h3 className="font-display text-lg font-bold text-[#0b2545]">
-                  {subjectMaterials.length > 0
-                    ? `Unterlagen in ${activeSubjectMeta?.label || selectedSubject} (${subjectMaterials.length})`
-                    : 'Freigegebene MP3s & Zusatzmaterialien'}
+                  Freigegebene MP3s &amp; Zusatzmaterialien ({generalMaterials.length})
                 </h3>
                 <p className="text-xs text-slate-500">
                   Direkt hier anhören, ansehen oder herunterladen
                 </p>
               </div>
             </div>
-            {(isFullAdmin || isOwnedSubject) && onOpenAdminUpload && (
+            {isFullAdmin && onOpenAdminUpload && (
               <button
                 type="button"
                 onClick={onOpenAdminUpload}
@@ -1503,154 +1755,155 @@ export function TestsView({
             )}
           </div>
 
-          {[
-            {
-              key: 'subject-materials',
-              heading: null as string | null,
-              items: subjectMaterials,
-              allowDelete: canManageSubjectMaterials,
-            },
-            ...(generalMaterials.length > 0
-              ? [
-                  {
-                    key: 'general-materials',
-                    heading:
-                      subjectMaterials.length > 0
-                        ? 'Allgemeine Klassen-Materialien'
-                        : null,
-                    items: generalMaterials,
-                    allowDelete: isFullAdmin,
-                  },
-                ]
-              : []),
-          ]
-            .filter((group) => group.items.length > 0)
-            .map((group) => (
-              <div key={group.key} className="space-y-3">
-                {group.heading && (
-                  <h4 className="font-display text-sm font-bold text-slate-600">
-                    {group.heading}
-                  </h4>
-                )}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {group.items.map((item) => {
-                    const Icon =
-                      item.category === 'audio'
-                        ? Music
-                        : item.category === 'video'
-                        ? Film
-                        : item.category === 'image'
-                        ? ImageIcon
-                        : item.category === 'note'
-                        ? StickyNote
-                        : FileText;
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {generalMaterials.map((item) => {
+              const badge = getMaterialBadgeInfo(item);
+              const Icon = badge.isPowerPoint
+                ? Presentation
+                : item.category === 'audio'
+                ? Music
+                : item.category === 'video'
+                ? Film
+                : item.category === 'image'
+                ? ImageIcon
+                : item.category === 'note'
+                ? StickyNote
+                : FileText;
 
-                    return (
-                      <article
-                        key={item.id}
-                        className="rounded-2xl border border-[#d8e6df] bg-[#f8fbfa] p-4 flex flex-col justify-between gap-3"
-                      >
-                        <div className="space-y-2">
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <span className="w-9 h-9 rounded-xl bg-white border border-[#d8e6df] text-[#0d9488] flex items-center justify-center shrink-0">
-                                <Icon className="w-4 h-4" />
-                              </span>
-                              <div className="min-w-0">
-                                <h4 className="font-display font-bold text-sm text-[#0b2545] truncate">
-                                  {item.title}
-                                </h4>
-                                {item.fileName && (
-                                  <p className="text-[11px] font-mono text-slate-500 truncate">
-                                    {item.fileName}
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-
-                            {group.allowDelete && (
-                              <button
-                                type="button"
-                                disabled={deletingMaterialId === item.id}
-                                onClick={() => void handleDeleteSharedMaterial(item.id)}
-                                aria-label={`${item.title} löschen`}
-                                className="w-8 h-8 rounded-lg border border-slate-200 bg-white text-slate-500 hover:text-red-600 hover:border-red-200 flex items-center justify-center cursor-pointer shrink-0 disabled:opacity-50"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            )}
-                          </div>
-
-                          {item.description && (
-                            <p className="text-xs text-slate-600 leading-relaxed whitespace-pre-line">
-                              {item.description}
+              return (
+                <article
+                  key={item.id}
+                  data-material-kind={badge.kind}
+                  className="rounded-2xl border border-[#d8e6df] bg-[#f8fbfa] p-4 flex flex-col justify-between gap-3"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${
+                            badge.isPowerPoint
+                              ? 'bg-amber-50 border-amber-200 text-amber-700'
+                              : 'bg-white border-[#d8e6df] text-[#0d9488]'
+                          }`}
+                        >
+                          <Icon className="w-4 h-4" />
+                        </span>
+                        <div className="min-w-0">
+                          <span
+                            className={`inline-block px-2 py-0.5 rounded-md text-[10px] font-bold border ${
+                              badge.isPowerPoint
+                                ? 'bg-amber-50 border-amber-200 text-amber-800'
+                                : 'bg-white border-slate-200 text-slate-600'
+                            }`}
+                          >
+                            {badge.badgeLabel}
+                          </span>
+                          <h4 className="font-display font-bold text-sm text-[#0b2545] truncate mt-0.5">
+                            {item.title}
+                          </h4>
+                          {item.fileName && (
+                            <p className="text-[11px] font-mono text-slate-500 truncate">
+                              {item.fileName}
                             </p>
                           )}
-
-                          {item.url && item.category === 'audio' && (
-                            <audio
-                              src={item.url}
-                              controls
-                              preload="metadata"
-                              className="w-full h-10"
-                            />
-                          )}
-
-                          {item.url && item.category === 'video' && (
-                            <video
-                              src={item.url}
-                              controls
-                              playsInline
-                              preload="metadata"
-                              className="w-full max-h-48 rounded-xl bg-slate-950 border border-slate-200"
-                            />
-                          )}
-
-                          {item.url && item.category === 'image' && (
-                            <img
-                              src={item.url}
-                              alt={item.title}
-                              className="w-full max-h-48 object-contain rounded-xl bg-white border border-[#d8e6df]"
-                            />
-                          )}
                         </div>
+                      </div>
 
-                        {(item.url || item.externalUrl) && (
-                          <div className="pt-2 border-t border-slate-200/70 flex items-center gap-2 flex-wrap">
-                            {item.url && (
-                              <a
-                                href={item.url}
-                                download={item.fileName || undefined}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-xl bg-white border border-slate-200 hover:border-[#0d9488] text-xs font-bold text-[#0b2545]"
-                              >
-                                <Download className="w-3.5 h-3.5 text-[#0d9488]" />
-                                <span>Datei öffnen / laden</span>
-                              </a>
-                            )}
-                            {item.externalUrl && (
-                              <a
-                                href={item.externalUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-xl bg-white border border-slate-200 hover:border-[#0d9488] text-xs font-bold text-[#0b2545]"
-                              >
-                                <Link2 className="w-3.5 h-3.5 text-[#0d9488]" />
-                                <span>Link öffnen</span>
-                                <ExternalLink className="w-3 h-3 text-slate-400" />
-                              </a>
-                            )}
-                          </div>
-                        )}
-                      </article>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
+                      {isFullAdmin && (
+                        <button
+                          type="button"
+                          disabled={deletingMaterialId === item.id}
+                          onClick={() => void handleDeleteSharedMaterial(item.id)}
+                          aria-label={`${item.title} löschen`}
+                          className="w-9 h-9 rounded-lg border border-slate-200 bg-white text-slate-500 hover:text-red-600 hover:border-red-200 flex items-center justify-center cursor-pointer shrink-0 disabled:opacity-50"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+
+                    {item.description && (
+                      <p className="text-xs text-slate-600 leading-relaxed whitespace-pre-line">
+                        {item.description}
+                      </p>
+                    )}
+
+                    {item.url && item.category === 'audio' && (
+                      <audio
+                        src={item.url}
+                        controls
+                        preload="metadata"
+                        className="w-full h-10"
+                      />
+                    )}
+
+                    {item.url && item.category === 'video' && (
+                      <video
+                        src={item.url}
+                        controls
+                        playsInline
+                        preload="metadata"
+                        className="w-full max-h-48 rounded-xl bg-slate-950 border border-slate-200"
+                      />
+                    )}
+
+                    {item.url && item.category === 'image' && (
+                      <img
+                        src={item.url}
+                        alt={item.title}
+                        className="w-full max-h-48 object-contain rounded-xl bg-white border border-[#d8e6df]"
+                      />
+                    )}
+                  </div>
+
+                  {(item.url || item.externalUrl) && (
+                    <div className="pt-2 border-t border-slate-200/70 flex items-center gap-2 flex-wrap">
+                      {badge.canPreviewSlides && (
+                        <button
+                          type="button"
+                          data-testid="open-pptx-viewer-btn"
+                          onClick={() => setPreviewPptxItem(item)}
+                          className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-xl bg-gradient-to-r from-[#0b2545] to-[#0d9488] hover:opacity-95 text-white text-xs font-bold cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5 text-amber-300" />
+                          <span>Folien ansehen</span>
+                        </button>
+                      )}
+                      {item.url && (
+                        <a
+                          href={item.url}
+                          download={item.fileName || undefined}
+                          className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl bg-white border border-slate-200 hover:border-[#0d9488] text-xs font-bold text-[#0b2545]"
+                        >
+                          <Download className="w-3.5 h-3.5 text-[#0d9488]" />
+                          <span>Herunterladen</span>
+                        </a>
+                      )}
+                      {item.externalUrl && (
+                        <a
+                          href={item.externalUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-xl bg-white border border-slate-200 hover:border-[#0d9488] text-xs font-bold text-[#0b2545]"
+                        >
+                          <Link2 className="w-3.5 h-3.5 text-[#0d9488]" />
+                          <span>Link öffnen</span>
+                          <ExternalLink className="w-3 h-3 text-slate-400" />
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
         </section>
       )}
+
+      <UploadedPptxViewerModal
+        item={previewPptxItem}
+        onClose={() => setPreviewPptxItem(null)}
+      />
     </section>
   );
 }

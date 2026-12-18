@@ -59,7 +59,7 @@ export function LoginView({
   const [teacherEmail, setTeacherEmail] = useState('');
   const [editTeacherEmail, setEditTeacherEmail] = useState(false);
   const [useSiblingMoroEmail, setUseSiblingMoroEmail] = useState(false);
-  const [connectGoogleWithTeacher, setConnectGoogleWithTeacher] = useState(true);
+  const [connectGoogleWithTeacher, setConnectGoogleWithTeacher] = useState(false);
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -127,11 +127,6 @@ export function LoginView({
   const handleOpenAdminLogin = () => {
     onSkipTour?.();
     switchMode('admin');
-  };
-
-  const handleOpenTeacherLogin = () => {
-    onSkipTour?.();
-    switchMode('teacher');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -367,6 +362,64 @@ export function LoginView({
           </p>
         </div>
 
+        {(mode === 'login' || mode === 'register' || mode === 'teacher') && (
+          <div
+            id="login-role-tabs"
+            role="tablist"
+            aria-label="Anmeldeart"
+            className="grid grid-cols-3 bg-[#f4f7f6] p-1 rounded-xl mb-5 gap-1"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'login'}
+              onClick={() => switchMode('login')}
+              className={`min-h-[44px] py-2 px-1.5 sm:px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                mode === 'login'
+                  ? 'bg-white text-[#0b2545] shadow-xs'
+                  : 'text-slate-500 hover:text-[#0b2545]'
+              }`}
+            >
+              Anmelden
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'register'}
+              onClick={() => switchMode('register')}
+              className={`min-h-[44px] py-2 px-1.5 sm:px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                mode === 'register'
+                  ? 'bg-white text-[#0b2545] shadow-xs'
+                  : 'text-slate-500 hover:text-[#0b2545]'
+              }`}
+            >
+              Registrieren
+            </button>
+            <button
+              type="button"
+              id="teacher-login-mode-btn"
+              role="tab"
+              aria-selected={mode === 'teacher'}
+              onClick={() => {
+                onSkipTour?.();
+                switchMode('teacher');
+              }}
+              className={`inline-flex items-center justify-center gap-1 min-h-[44px] py-2 px-1.5 sm:px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                mode === 'teacher'
+                  ? 'bg-gradient-to-r from-[#0b2545] to-[#0d9488] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-[#0b2545] hover:bg-emerald-50/70'
+              }`}
+            >
+              <GraduationCap
+                className={`w-3.5 h-3.5 shrink-0 ${
+                  mode === 'teacher' ? 'text-emerald-200' : 'text-[#0d9488]'
+                }`}
+              />
+              <span>Lehrer</span>
+            </button>
+          </div>
+        )}
+
         {mode === 'reset' ? (
           <div className="bg-[#f4f7f6] rounded-xl px-4 py-3 mb-5 text-center border border-[#d8e6df]">
             <h2 className="text-sm font-bold text-[#0b2545]">
@@ -380,7 +433,7 @@ export function LoginView({
           <div className="bg-emerald-50/80 rounded-2xl px-4 py-3.5 mb-5 border border-emerald-200">
             <div className="flex items-center justify-center gap-2 text-sm font-bold text-[#0b2545]">
               <GraduationCap className="w-4 h-4 text-[#0d9488]" />
-              <span>Lehrer-Zugang (Admin-Rechte)</span>
+              <span>Lehrer-Zugang (Dein Fach leuchtet auf)</span>
             </div>
             {savedTeacherEmail ? (
               <div className="text-xs text-slate-600 text-center mt-1 break-all">
@@ -401,7 +454,7 @@ export function LoginView({
               </div>
             ) : (
               <p className="text-xs text-slate-600 text-center mt-1">
-                Einmalig Lehrer-E-Mail hinzufügen – bleibt danach gespeichert.
+                Fach wählen, E-Mail &amp; Passwort eingeben – danach leuchtet dein Fach direkt auf.
               </p>
             )}
           </div>
@@ -431,41 +484,7 @@ export function LoginView({
               )}
             </div>
           </div>
-        ) : (
-          <div
-            id="login-role-tabs"
-            role="tablist"
-            aria-label="Anmeldeart"
-            className="grid grid-cols-2 bg-[#f4f7f6] p-1 rounded-xl mb-5"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'login'}
-              onClick={() => switchMode('login')}
-              className={`min-h-[44px] py-2 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                mode === 'login'
-                  ? 'bg-white text-[#0b2545] shadow-xs'
-                  : 'text-slate-500 hover:text-[#0b2545]'
-              }`}
-            >
-              Mit E-Mail anmelden
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'register'}
-              onClick={() => switchMode('register')}
-              className={`min-h-[44px] py-2 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                mode === 'register'
-                  ? 'bg-white text-[#0b2545] shadow-xs'
-                  : 'text-slate-500 hover:text-[#0b2545]'
-              }`}
-            >
-              Registrieren
-            </button>
-          </div>
-        )}
+        ) : null}
 
         {errorMsg && (
           <div
@@ -745,7 +764,7 @@ export function LoginView({
               : mode === 'teacher'
               ? connectGoogleWithTeacher
                 ? 'Mit Google & Lehrer-Passwort anmelden'
-                : 'Nur mit Lehrer-Passwort anmelden'
+                : 'Als Lehrer anmelden'
               : 'Anmelden'}
           </button>
 
@@ -807,15 +826,6 @@ export function LoginView({
 
         {mode !== 'admin' && mode !== 'teacher' && (
           <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-center gap-2.5">
-            <button
-              type="button"
-              id="teacher-login-mode-btn"
-              onClick={handleOpenTeacherLogin}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] text-xs font-semibold text-slate-600 hover:text-[#0b2545] transition-colors cursor-pointer py-1.5 px-3 rounded-xl hover:bg-emerald-50"
-            >
-              <GraduationCap className="w-3.5 h-3.5 text-[#0d9488]" />
-              <span>Lehrer-Zugang</span>
-            </button>
             <button
               type="button"
               id="admin-login-mode-btn"

@@ -65,8 +65,8 @@ function AppShell() {
         sideAvoidTarget: '#login-card',
         prefer: 'top',
         mood: 'happy',
-        title: 'Anmelden oder neu registrieren',
-        text: 'Wähle „Mit E-Mail anmelden“, wenn du schon ein Konto hast, oder „Registrieren“ für einen neuen Klassen-Account.',
+        title: 'Anmelden, registrieren oder als Lehrer rein',
+        text: 'Wähle „Anmelden“, „Registrieren“ für ein neues Konto oder „Lehrer“, damit dein Fach direkt aufleuchtet.',
       },
     ];
 
