@@ -73,16 +73,31 @@ export function TourOverlay({
     let initRafId: number | null = null;
     let retryTimerId: number | null = null;
 
+    const getTargetSelector = (step: TourStep | undefined): string | null => {
+      if (!step) return null;
+      const vw = typeof window !== 'undefined' ? window.innerWidth : 1200;
+      if (vw < 768 && step.mobileTarget) return step.mobileTarget;
+      return step.target;
+    };
+
+    const getStepPrefer = (step: TourStep | undefined): 'top' | 'bottom' | undefined => {
+      if (!step) return undefined;
+      const vw = typeof window !== 'undefined' ? window.innerWidth : 1200;
+      if (vw < 768 && step.mobilePrefer) return step.mobilePrefer;
+      return step.prefer;
+    };
+
     const measure = () => {
       setViewport({ vw: window.innerWidth, vh: window.innerHeight });
 
       const step = steps[safeIndex];
-      if (!step?.target) {
+      const selector = getTargetSelector(step);
+      if (!selector) {
         setRect(null);
         setAvoidRect(null);
         return;
       }
-      const el = document.querySelector(step.target);
+      const el = document.querySelector(selector);
       if (!el) {
         setRect(null);
         setAvoidRect(null);
@@ -108,8 +123,9 @@ export function TourOverlay({
     const scheduleAutoScroll = (): boolean => {
       const step = steps[safeIndex];
       if (!step) return true;
+      const selector = getTargetSelector(step);
 
-      if (!step.target) {
+      if (!selector) {
         const result = computeTourScrollTargetY({
           hasTarget: false,
           targetTop: 0,
@@ -125,7 +141,7 @@ export function TourOverlay({
         return true;
       }
 
-      const el = document.querySelector(step.target);
+      const el = document.querySelector(selector);
       if (!el) return false;
       const r = el.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) return false;
@@ -137,8 +153,9 @@ export function TourOverlay({
         scrollY: window.scrollY,
         viewportHeight: window.innerHeight,
         viewportWidth: window.innerWidth,
-        prefer: step.prefer,
+        prefer: getStepPrefer(step),
         isInHeader: Boolean(el.closest('header')),
+        isInFixedChrome: Boolean(el.closest('[data-fixed-mobile-nav="true"]')),
         docHeight: document.documentElement.scrollHeight,
       });
 
@@ -194,6 +211,10 @@ export function TourOverlay({
   const step = steps[safeIndex];
   const { vw, vh } = viewport;
   const pad = 6;
+  const hasMobileBottomNav =
+    vw < 768 && typeof document !== 'undefined' && Boolean(document.querySelector('[data-fixed-mobile-nav="true"]'));
+  const bottomMargin = hasMobileBottomNav ? 74 : 14;
+  const effectivePrefer = vw < 768 && step.mobilePrefer ? step.mobilePrefer : step.prefer;
 
   const sTop = rect ? Math.max(4, Math.round(rect.top - pad)) : 0;
   const sLeft = rect ? Math.max(4, Math.round(rect.left - pad)) : 0;
@@ -201,15 +222,15 @@ export function TourOverlay({
   const sHeight = rect ? Math.round(rect.height + pad * 2) : 0;
 
   const bubbleWidth = Math.min(450, vw - 16);
-  const estHeight = 205;
+  const estHeight = vw < 640 ? 188 : 205;
   let bubbleLeft = Math.max(8, Math.round((vw - bubbleWidth) / 2));
-  let bubbleTop = Math.max(12, Math.round(vh / 2 - estHeight / 2));
+  let bubbleTop = Math.max(12, Math.round((vh - bottomMargin) / 2 - estHeight / 2));
 
   if (rect) {
     const refBox = avoidRect || rect;
     const spaceRight = vw - (refBox.right + 14);
     const spaceLeft = refBox.left - 14;
-    const spaceBelow = vh - (sTop + sHeight);
+    const spaceBelow = vh - bottomMargin - (sTop + sHeight);
     const spaceAbove = sTop;
 
     let placed = false;
@@ -236,14 +257,14 @@ export function TourOverlay({
         8,
         Math.min(vw - bubbleWidth - 8, Math.round(sLeft + sWidth / 2 - bubbleWidth / 2))
       );
-      if (step.prefer === 'top' && spaceAbove >= estHeight) {
-        bubbleTop = Math.max(12, sTop - estHeight - 10);
+      if (effectivePrefer === 'top' && spaceAbove >= estHeight) {
+        bubbleTop = Math.max(12, sTop - estHeight - 12);
       } else if (spaceBelow >= estHeight) {
-        bubbleTop = Math.min(vh - estHeight - 12, sTop + sHeight + 14);
+        bubbleTop = Math.min(vh - estHeight - bottomMargin, sTop + sHeight + 12);
       } else if (spaceAbove >= estHeight) {
-        bubbleTop = Math.max(12, sTop - estHeight - 10);
+        bubbleTop = Math.max(12, sTop - estHeight - 12);
       } else {
-        bubbleTop = Math.max(12, vh - estHeight - 16);
+        bubbleTop = Math.max(12, vh - estHeight - bottomMargin);
       }
     }
   }
@@ -272,7 +293,7 @@ export function TourOverlay({
       )}
 
       <div
-        className="fixed z-[920] flex items-end gap-2 sm:gap-3 pointer-events-auto transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] animate-tour-bubble"
+        className="fixed z-[920] flex items-end gap-2 sm:gap-3 pointer-events-auto transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] animate-tour-bubble max-h-[calc(100dvh-28px)]"
         style={{
           width: bubbleWidth,
           left: bubbleLeft,
@@ -281,11 +302,11 @@ export function TourOverlay({
         role="dialog"
         aria-label="Plattform-Tutorial"
       >
-        <div className="w-20 h-24 sm:w-32 sm:h-36 shrink-0 drop-shadow-[0_12px_20px_rgba(11,37,69,0.45)] animate-mascot-bounce flex items-end justify-center">
+        <div className="w-14 h-18 sm:w-32 sm:h-36 shrink-0 drop-shadow-[0_12px_20px_rgba(11,37,69,0.45)] animate-mascot-bounce flex items-end justify-center">
           <MascotAvatar mood={step.mood} className="w-full h-full" />
         </div>
 
-        <div className="bg-white rounded-2xl p-4 shadow-2xl border-2 border-emerald-300 flex-1 min-w-0">
+        <div className="bg-white rounded-2xl p-3.5 sm:p-4 shadow-2xl border-2 border-emerald-300 flex-1 min-w-0 max-h-[calc(100dvh-36px)] overflow-y-auto">
           <div key={safeIndex} className="animate-tour-step">
             <span className="inline-block bg-emerald-100 text-emerald-900 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full uppercase mb-1.5">
               Schritt {safeIndex + 1} von {steps.length}
@@ -301,7 +322,7 @@ export function TourOverlay({
             <button
               type="button"
               onClick={onClose}
-              className="text-xs font-semibold text-slate-500 hover:text-[#0b2545] transition-colors cursor-pointer"
+              className="min-h-[40px] sm:min-h-0 px-1.5 text-xs font-semibold text-slate-500 hover:text-[#0b2545] transition-colors cursor-pointer"
             >
               Überspringen
             </button>
@@ -310,7 +331,7 @@ export function TourOverlay({
                 <button
                   type="button"
                   onClick={() => setIndex((i) => Math.max(0, i - 1))}
-                  className="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[#0b2545] text-xs font-bold transition-colors cursor-pointer"
+                  className="min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[#0b2545] text-xs font-bold transition-colors cursor-pointer"
                 >
                   ← Zurück
                 </button>
@@ -328,7 +349,7 @@ export function TourOverlay({
                     onClose();
                   }
                 }}
-                className="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-[#0b2545] via-[#0d9488] to-[#16a34a] text-white text-xs font-bold transition-transform duration-150 hover:opacity-95 active:scale-[0.98] cursor-pointer"
+                className="min-h-[40px] sm:min-h-0 px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-[#0b2545] via-[#0d9488] to-[#16a34a] text-white text-xs font-bold transition-transform duration-150 hover:opacity-95 active:scale-[0.98] cursor-pointer"
               >
                 {isLastStep
                   ? finishLabel || (loopOnFinish ? 'Von vorn ↺' : 'Fertig')

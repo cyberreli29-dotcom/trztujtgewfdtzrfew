@@ -1519,7 +1519,7 @@ export function BioFlyGameModal({
             {/* Top-Left Score & Phase Readout */}
             <div className="pointer-events-auto flex items-center gap-2 sm:gap-3">
               <div
-                className="rounded-2xl px-3.5 py-2 text-white border border-emerald-300/35 shadow-lg"
+                className="rounded-2xl px-3 py-1.5 sm:px-3.5 sm:py-2 text-white border border-emerald-300/35 shadow-lg"
                 style={{ backgroundColor: 'rgba(11, 37, 69, 0.88)' }}
               >
                 <div className="flex items-baseline gap-3">
@@ -1655,9 +1655,9 @@ export function BioFlyGameModal({
 
         {/* READY / Title Screen Modal */}
         {screenState === 'READY' && (
-          <div className="absolute inset-0 z-20 flex items-center justify-center p-4 pointer-events-none">
+          <div className="absolute inset-0 z-20 flex items-center justify-center p-3.5 sm:p-4 overflow-y-auto pointer-events-none">
             <div
-              className="pointer-events-auto w-full max-w-lg rounded-3xl p-5 sm:p-7 shadow-2xl border-2 border-[#0d9488]/35 text-[#0b2545]"
+              className="pointer-events-auto w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto my-auto rounded-3xl p-5 sm:p-7 shadow-2xl border-2 border-[#0d9488]/35 text-[#0b2545]"
               style={{ backgroundColor: 'rgba(255, 255, 255, 0.96)' }}
             >
               <div className="flex items-center gap-3.5 mb-4">
@@ -1739,10 +1739,10 @@ export function BioFlyGameModal({
         {/* PAUSED Modal */}
         {screenState === 'PAUSED' && (
           <div
-            className="absolute inset-0 z-20 flex items-center justify-center p-4"
+            className="absolute inset-0 z-20 flex items-center justify-center p-4 overflow-y-auto"
             style={{ backgroundColor: 'rgba(4, 27, 45, 0.55)' }}
           >
-            <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl border border-slate-200 text-[#0b2545] text-center space-y-4">
+            <div className="w-full max-w-sm max-h-[calc(100dvh-2rem)] overflow-y-auto my-auto rounded-3xl bg-white p-6 shadow-2xl border border-slate-200 text-[#0b2545] text-center space-y-4">
               <h3 className="font-display text-2xl font-extrabold">Pause</h3>
               <p className="text-sm text-slate-600 tabular-nums">
                 Aktueller Stand: <span className="font-bold text-[#0b2545]">{score} Punkte</span> ·{' '}
@@ -1779,7 +1779,7 @@ export function BioFlyGameModal({
             <div
               key={activeQuestion.id}
               data-testid="quiz-gate-modal"
-              className="animate-quiz-glass relative w-full max-w-xl rounded-3xl p-5 sm:p-7 text-[#071d38] my-auto backdrop-blur-xl overflow-hidden"
+              className="animate-quiz-glass relative w-full max-w-xl max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl p-5 sm:p-7 text-[#071d38] my-auto backdrop-blur-xl"
               style={{
                 background:
                   'linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, rgba(236, 253, 245, 0.56) 100%)',
@@ -1914,12 +1914,12 @@ export function BioFlyGameModal({
         {/* GAME OVER Modal */}
         {screenState === 'GAME_OVER' && (
           <div
-            className="absolute inset-0 z-20 flex items-center justify-center p-4"
+            className="absolute inset-0 z-20 flex items-center justify-center p-4 overflow-y-auto"
             style={{ backgroundColor: 'rgba(4, 27, 45, 0.42)' }}
           >
             <div
               data-testid="game-over-modal"
-              className="animate-quiz-glass w-full max-w-md rounded-3xl bg-white/88 backdrop-blur-xl p-6 sm:p-7 shadow-2xl border border-white/75 text-[#0b2545]"
+              className="animate-quiz-glass w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto my-auto rounded-3xl bg-white/88 backdrop-blur-xl p-5 sm:p-7 shadow-2xl border border-white/75 text-[#0b2545]"
             >
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600 shrink-0">
@@ -1967,7 +1967,7 @@ export function BioFlyGameModal({
                   id="gameover-unit-select"
                   value={selectedUnitId}
                   onChange={(e) => setSelectedUnitId(e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm font-semibold text-[#0b2545]"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-slate-200 bg-slate-50 text-base sm:text-sm font-semibold text-[#0b2545]"
                 >
                   {playableUnits.map((u) => (
                     <option key={u.id} value={u.id}>

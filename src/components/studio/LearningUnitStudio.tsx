@@ -288,13 +288,13 @@ export function LearningUnitStudio({
     >
       {/* Compact Sticky Header + Top Horizontal Step Navigation (Mobile & Desktop) */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-13 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 min-h-[3.5rem] sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={onClose}
               aria-label="Zurück zur Übersicht"
-              className="inline-flex items-center justify-center gap-1.5 min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] sm:px-3.5 sm:py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#0b2545] cursor-pointer shrink-0 whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] sm:px-3.5 sm:py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-[#0b2545] cursor-pointer shrink-0 whitespace-nowrap"
             >
               <ArrowLeft className="w-4 h-4" />
               <span className="hidden sm:inline">Zurück</span>
@@ -319,7 +319,7 @@ export function LearningUnitStudio({
                 type="button"
                 onClick={() => onLaunchGame(test.id)}
                 aria-label={`${test.title} als Bio-Flug Spiel starten`}
-                className="inline-flex items-center gap-1.5 min-h-[40px] px-2.5 sm:px-3 rounded-xl border border-[#0d9488]/40 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-[#0f766e] cursor-pointer shrink-0 whitespace-nowrap"
+                className="inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] sm:min-h-[40px] px-2.5 sm:px-3 rounded-xl border border-[#0d9488]/40 bg-emerald-50 hover:bg-emerald-100 text-xs font-bold text-[#0f766e] cursor-pointer shrink-0 whitespace-nowrap"
               >
                 <img
                   src={GAME_ART_ASSETS.iconSquare}
@@ -336,7 +336,7 @@ export function LearningUnitStudio({
               type="button"
               onClick={onClose}
               aria-label="Lernstudio schließen"
-              className="w-10 h-10 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 flex items-center justify-center text-slate-700 cursor-pointer shrink-0"
+              className="w-11 h-11 sm:w-10 sm:h-10 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 flex items-center justify-center text-slate-700 cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
@@ -365,7 +365,7 @@ export function LearningUnitStudio({
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => goToStep(st.id)}
-                  className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 min-h-[38px] sm:min-h-[40px] rounded-xl border text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 touch-manipulation ${
+                  className={`inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 min-h-[44px] sm:min-h-[40px] rounded-xl border text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 touch-manipulation ${
                     isActive
                       ? 'bg-[#0b2545] text-white border-[#0b2545] shadow-xs'
                       : isDone

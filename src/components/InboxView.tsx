@@ -151,7 +151,7 @@ export function InboxView({
             <button
               type="button"
               onClick={onClearSenderFilter}
-              className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-xl bg-white border border-emerald-200 text-xs font-bold text-[#0b2545] hover:bg-emerald-100 cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-3 rounded-xl bg-white border border-emerald-200 text-xs font-bold text-[#0b2545] hover:bg-emerald-100 cursor-pointer shrink-0"
             >
               <X className="w-3.5 h-3.5" />
               <span>Alle Accounts</span>

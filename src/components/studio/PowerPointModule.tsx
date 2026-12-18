@@ -213,7 +213,7 @@ export const PowerPointModule = memo(function PowerPointModule({
                 aria-label="Vorherige Folie"
                 disabled={safeIndex <= 0}
                 onClick={() => setActiveIndex((i) => Math.max(0, i - 1))}
-                className="w-9 h-9 rounded-xl border border-slate-200 bg-white hover:border-[#0d9488] flex items-center justify-center text-[#0b2545] disabled:opacity-35 cursor-pointer"
+                className="w-11 h-11 sm:w-9 sm:h-9 rounded-xl border border-slate-200 bg-white hover:border-[#0d9488] flex items-center justify-center text-[#0b2545] disabled:opacity-35 cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -222,7 +222,7 @@ export const PowerPointModule = memo(function PowerPointModule({
                 aria-label="Nächste Folie"
                 disabled={safeIndex >= slides.length - 1}
                 onClick={() => setActiveIndex((i) => Math.min(slides.length - 1, i + 1))}
-                className="w-9 h-9 rounded-xl border border-slate-200 bg-white hover:border-[#0d9488] flex items-center justify-center text-[#0b2545] disabled:opacity-35 cursor-pointer"
+                className="w-11 h-11 sm:w-9 sm:h-9 rounded-xl border border-slate-200 bg-white hover:border-[#0d9488] flex items-center justify-center text-[#0b2545] disabled:opacity-35 cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -230,7 +230,7 @@ export const PowerPointModule = memo(function PowerPointModule({
                 type="button"
                 aria-label="Folie vergrößern"
                 onClick={() => setZoomedSlide(currentSlide)}
-                className="w-9 h-9 rounded-xl border border-slate-200 bg-white hover:border-[#0d9488] flex items-center justify-center text-[#0b2545] cursor-pointer"
+                className="w-11 h-11 sm:w-9 sm:h-9 rounded-xl border border-slate-200 bg-white hover:border-[#0d9488] flex items-center justify-center text-[#0b2545] cursor-pointer"
               >
                 <Maximize2 className="w-4 h-4" />
               </button>

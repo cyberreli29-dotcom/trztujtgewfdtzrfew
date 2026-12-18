@@ -337,8 +337,8 @@ export function LoginView({
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-5 py-16 relative">
-      <div className="fixed top-4 left-4 z-40">
+    <div className="min-h-screen flex items-center justify-center px-3.5 sm:px-5 pt-18 pb-10 sm:py-16 relative">
+      <div className="fixed top-3 left-3 sm:top-4 sm:left-4 z-40">
         <PWAInstallButton />
       </div>
 
@@ -346,7 +346,7 @@ export function LoginView({
         type="button"
         id="mascot-login-btn"
         onClick={() => onStartTour(mode === 'register' ? 'register' : 'login')}
-        className="fixed top-4 right-4 z-40 inline-flex items-center gap-2 pl-1.5 pr-3.5 py-1.5 rounded-full border border-emerald-300 bg-white/95 text-[#0b2545] text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer whitespace-nowrap"
+        className="fixed top-3 right-3 sm:top-4 sm:right-4 z-40 inline-flex items-center gap-2 min-h-[44px] pl-1.5 pr-3.5 py-1.5 rounded-full border border-emerald-300 bg-white/95 text-[#0b2545] text-xs sm:text-sm font-bold shadow-sm hover:shadow-md transition-all cursor-pointer whitespace-nowrap"
       >
         <span className="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
           <MascotAvatar mood="happy" className="w-7 h-7" />
@@ -356,7 +356,7 @@ export function LoginView({
 
       <div
         id="login-card"
-        className="w-full max-w-[430px] bg-white rounded-3xl p-7 sm:p-8 border border-[#d8e6df] shadow-lg animate-card-enter transition-all duration-300"
+        className="w-full max-w-[430px] bg-white rounded-3xl p-5 sm:p-8 border border-[#d8e6df] shadow-lg animate-card-enter transition-all duration-300"
       >
         <div className="text-center mb-5">
           <div className="flex justify-center mb-1">
@@ -443,7 +443,7 @@ export function LoginView({
               role="tab"
               aria-selected={mode === 'login'}
               onClick={() => switchMode('login')}
-              className={`py-2.5 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${
+              className={`min-h-[44px] py-2 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${
                 mode === 'login'
                   ? 'bg-white text-[#0b2545] shadow-xs'
                   : 'text-slate-500 hover:text-[#0b2545]'
@@ -456,7 +456,7 @@ export function LoginView({
               role="tab"
               aria-selected={mode === 'register'}
               onClick={() => switchMode('register')}
-              className={`py-2.5 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${
+              className={`min-h-[44px] py-2 px-2 sm:px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap ${
                 mode === 'register'
                   ? 'bg-white text-[#0b2545] shadow-xs'
                   : 'text-slate-500 hover:text-[#0b2545]'
@@ -547,7 +547,7 @@ export function LoginView({
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="z.B. BioGenie99"
-                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20"
+                className="w-full min-h-[44px] px-3.5 py-2.5 border border-slate-300 rounded-xl text-base sm:text-sm bg-white focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20"
               />
             </div>
           )}
@@ -567,7 +567,7 @@ export function LoginView({
                   onChange={(e) =>
                     handleTeacherSubjectChange(e.target.value as TeacherSubjectId)
                   }
-                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm font-semibold text-[#0b2545] bg-white focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 cursor-pointer"
+                  className="w-full min-h-[44px] px-3.5 py-2.5 border border-slate-300 rounded-xl text-base sm:text-sm font-semibold text-[#0b2545] bg-white focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20 cursor-pointer"
                 >
                   {TEACHER_SUBJECT_OPTIONS.map((opt) => (
                     <option key={opt.id} value={opt.id}>
@@ -618,7 +618,7 @@ export function LoginView({
                       value={teacherEmail}
                       onChange={(e) => setTeacherEmail(e.target.value)}
                       placeholder="lehrkraft@schule.de"
-                      className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20"
+                      className="w-full min-h-[44px] px-3.5 py-2.5 border border-slate-300 rounded-xl text-base sm:text-sm bg-white focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20"
                     />
                   )}
                 </div>
@@ -641,7 +641,7 @@ export function LoginView({
                   autoComplete="email"
                   value={adminEmail}
                   onChange={(e) => setAdminEmail(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20"
+                  className="w-full min-h-[44px] px-3.5 py-2.5 border border-slate-300 rounded-xl text-base sm:text-sm bg-white focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20"
                 />
               </div>
             )
@@ -660,7 +660,7 @@ export function LoginView({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="vorname.nachname@schule.de"
-                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20"
+                className="w-full min-h-[44px] px-3.5 py-2.5 border border-slate-300 rounded-xl text-base sm:text-sm bg-white focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20"
               />
             </div>
           ) : null}
@@ -682,7 +682,7 @@ export function LoginView({
                   <button
                     type="button"
                     onClick={() => openResetMode(mode === 'admin' ? adminEmail : email)}
-                    className="text-xs font-semibold text-[#0d9488] hover:underline cursor-pointer"
+                    className="min-h-[32px] text-xs font-semibold text-[#0d9488] hover:underline cursor-pointer"
                   >
                     Passwort vergessen?
                   </button>
@@ -706,7 +706,7 @@ export function LoginView({
                     ? 'Nachname der Lehrkraft eingeben'
                     : 'Passwort eingeben'
                 }
-                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20"
+                className="w-full min-h-[44px] px-3.5 py-2.5 border border-slate-300 rounded-xl text-base sm:text-sm bg-white focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20"
               />
             </div>
           )}
@@ -732,7 +732,7 @@ export function LoginView({
             type="submit"
             id="login-submit-btn"
             disabled={submitting}
-            className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#0b2545] via-[#0d9488] to-[#16a34a] text-white font-semibold text-sm sm:text-base cursor-pointer hover:opacity-95 active:scale-[0.99] disabled:opacity-60 transition-all duration-200"
+            className="w-full min-h-[48px] py-3 px-4 rounded-xl bg-gradient-to-r from-[#0b2545] via-[#0d9488] to-[#16a34a] text-white font-semibold text-sm sm:text-base cursor-pointer hover:opacity-95 active:scale-[0.99] disabled:opacity-60 transition-all duration-200"
           >
             {submitting
               ? 'Bitte warten...'
@@ -753,7 +753,7 @@ export function LoginView({
             <button
               type="button"
               onClick={() => switchMode('login')}
-              className="w-full py-2 text-sm font-semibold text-slate-600 hover:text-[#0b2545] cursor-pointer"
+              className="w-full min-h-[44px] py-2 text-sm font-semibold text-slate-600 hover:text-[#0b2545] cursor-pointer"
             >
               Zurück zur normalen Anmeldung
             </button>
@@ -770,7 +770,7 @@ export function LoginView({
           type="button"
           onClick={handleGoogleLogin}
           disabled={submitting}
-          className="w-full py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-[#0b2545] font-semibold text-sm flex items-center justify-center gap-2.5 cursor-pointer transition-colors disabled:opacity-60"
+          className="w-full min-h-[46px] py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-[#0b2545] font-semibold text-sm flex items-center justify-center gap-2.5 cursor-pointer transition-colors disabled:opacity-60"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
             <path
@@ -806,12 +806,12 @@ export function LoginView({
         )}
 
         {mode !== 'admin' && mode !== 'teacher' && (
-          <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-center gap-2.5">
             <button
               type="button"
               id="teacher-login-mode-btn"
               onClick={handleOpenTeacherLogin}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#0b2545] transition-colors cursor-pointer py-1.5 px-2.5 rounded-lg hover:bg-emerald-50"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] text-xs font-semibold text-slate-600 hover:text-[#0b2545] transition-colors cursor-pointer py-1.5 px-3 rounded-xl hover:bg-emerald-50"
             >
               <GraduationCap className="w-3.5 h-3.5 text-[#0d9488]" />
               <span>Lehrer-Zugang</span>
@@ -820,7 +820,7 @@ export function LoginView({
               type="button"
               id="admin-login-mode-btn"
               onClick={handleOpenAdminLogin}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#0b2545] transition-colors cursor-pointer py-1.5 px-2.5 rounded-lg hover:bg-slate-100"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] text-xs font-semibold text-slate-500 hover:text-[#0b2545] transition-colors cursor-pointer py-1.5 px-3 rounded-xl hover:bg-slate-100"
             >
               <ShieldCheck className="w-3.5 h-3.5 text-[#0d9488]" />
               <span>Als Admin anmelden</span>

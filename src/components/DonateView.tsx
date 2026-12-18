@@ -214,7 +214,7 @@ export function DonateView({
               id="donate-subject"
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:border-[#0d9488]"
+              className="w-full min-h-[44px] px-3.5 py-2.5 border border-slate-300 rounded-xl text-base sm:text-sm bg-white focus:outline-none focus:border-[#0d9488]"
             >
               <option value="" disabled>
                 Bitte Fach auswählen...
@@ -241,7 +241,7 @@ export function DonateView({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="z.B. Mitschrift vom Dienstag – Nervensystem, 3 Seiten"
-              className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:border-[#0d9488]"
+              className="w-full min-h-[44px] px-3.5 py-2.5 border border-slate-300 rounded-xl text-base sm:text-sm bg-white focus:outline-none focus:border-[#0d9488]"
             />
           </div>
 
@@ -288,9 +288,9 @@ export function DonateView({
                         setImages((prev) => prev.filter((_, i) => i !== idx))
                       }
                       aria-label={`Foto ${idx + 1} entfernen`}
-                      className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-900/80 text-white flex items-center justify-center cursor-pointer hover:bg-slate-900"
+                      className="absolute top-1.5 right-1.5 w-9 h-9 rounded-full bg-slate-900/80 text-white flex items-center justify-center cursor-pointer hover:bg-slate-900"
                     >
-                      <X className="w-3.5 h-3.5" />
+                      <X className="w-4 h-4" />
                     </button>
                   </div>
                 ))}
@@ -301,7 +301,7 @@ export function DonateView({
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#0b2545] via-[#0d9488] to-[#16a34a] text-white font-semibold text-sm sm:text-base cursor-pointer hover:opacity-95 disabled:opacity-60"
+            className="w-full min-h-[48px] py-3 px-4 rounded-xl bg-gradient-to-r from-[#0b2545] via-[#0d9488] to-[#16a34a] text-white font-semibold text-sm sm:text-base cursor-pointer hover:opacity-95 disabled:opacity-60"
           >
             {submitting ? 'Wird gesendet...' : 'Fotos an Admin senden'}
           </button>
@@ -355,7 +355,7 @@ export function DonateView({
                       <button
                         type="button"
                         onClick={() => onDeleteOwnDonation(item.id)}
-                        className="ml-2 px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 text-red-700 text-xs font-semibold cursor-pointer hover:bg-red-100"
+                        className="ml-auto sm:ml-2 min-h-[44px] px-3.5 py-2 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-semibold cursor-pointer hover:bg-red-100"
                       >
                         Zurückziehen
                       </button>

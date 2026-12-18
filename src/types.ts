@@ -203,8 +203,10 @@ export interface DonationItem {
 
 export interface TourStep {
   target: string | null;
+  mobileTarget?: string;
   sideAvoidTarget?: string;
   prefer?: 'top' | 'bottom';
+  mobilePrefer?: 'top' | 'bottom';
   mood: MascotMood;
   title: string;
   text: string;

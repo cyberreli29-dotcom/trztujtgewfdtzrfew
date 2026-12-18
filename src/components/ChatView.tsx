@@ -190,7 +190,7 @@ export function ChatView({
           </button>
         </div>
       ) : (
-        <div className="bg-white rounded-3xl border border-[#d8e6df] shadow-sm flex flex-col h-[calc(100dvh-18.5rem)] min-h-[420px] max-h-[680px] overflow-hidden">
+        <div className="bg-white rounded-3xl border border-[#d8e6df] shadow-sm flex flex-col h-[calc(100dvh-14.5rem)] md:h-[calc(100dvh-18.5rem)] min-h-[380px] max-h-[680px] overflow-hidden">
           <div
             className="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-3 bg-[#f7faf9]"
             aria-live="polite"
@@ -302,7 +302,7 @@ export function ChatView({
                               disabled={deletingId === msg.id}
                               aria-label="Nachricht löschen"
                               title="Nachricht löschen"
-                              className={`inline-flex items-center justify-center min-w-[32px] min-h-[32px] -my-1 -mr-1 rounded-lg transition-colors cursor-pointer disabled:opacity-50 ${
+                              className={`inline-flex items-center justify-center min-w-[38px] min-h-[38px] -my-1 -mr-1 rounded-lg transition-colors cursor-pointer disabled:opacity-50 ${
                                 isOwn
                                   ? 'text-white/80 hover:text-white hover:bg-white/15'
                                   : 'text-slate-400 hover:text-red-600 hover:bg-red-50'
@@ -350,7 +350,7 @@ export function ChatView({
                   }}
                   onKeyDown={handleKeyDown}
                   placeholder="Schreib etwas in den Klassen-Chat..."
-                  className="w-full min-h-[44px] max-h-28 resize-y px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-[#f9fbfa] focus:bg-white focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20"
+                  className="w-full min-h-[46px] max-h-28 resize-y px-3.5 py-2.5 border border-slate-300 rounded-xl text-base sm:text-sm bg-[#f9fbfa] focus:bg-white focus:outline-none focus:border-[#0d9488] focus:ring-2 focus:ring-[#0d9488]/20"
                 />
               </div>
 

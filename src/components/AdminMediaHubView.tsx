@@ -455,7 +455,7 @@ export function AdminMediaHubView({
                     type="button"
                     onClick={() => void handleDeleteUnitAudio(selectedUnitId)}
                     aria-label="Benutzerdefinierte MP3 entfernen"
-                    className="inline-flex items-center gap-1 min-h-[38px] px-2.5 rounded-xl border border-red-200 bg-white hover:bg-red-50 text-red-700 text-xs font-bold cursor-pointer shrink-0"
+                    className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[38px] px-2.5 rounded-xl border border-red-200 bg-white hover:bg-red-50 text-red-700 text-xs font-bold cursor-pointer shrink-0"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Löschen</span>
@@ -589,7 +589,7 @@ export function AdminMediaHubView({
               role="tab"
               aria-selected={materialTab === 'file'}
               onClick={() => setMaterialTab('file')}
-              className={`min-h-[40px] px-3 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+              className={`min-h-[44px] sm:min-h-[40px] px-3 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
                 materialTab === 'file'
                   ? 'bg-white text-[#0b2545] shadow-2xs'
                   : 'text-slate-600 hover:text-[#0b2545]'
@@ -602,7 +602,7 @@ export function AdminMediaHubView({
               role="tab"
               aria-selected={materialTab === 'note'}
               onClick={() => setMaterialTab('note')}
-              className={`min-h-[40px] px-3 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+              className={`min-h-[44px] sm:min-h-[40px] px-3 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
                 materialTab === 'note'
                   ? 'bg-white text-[#0b2545] shadow-2xs'
                   : 'text-slate-600 hover:text-[#0b2545]'
@@ -797,7 +797,7 @@ export function AdminMediaHubView({
               <button
                 type="button"
                 onClick={() => setMatVisibility('public')}
-                className={`inline-flex items-center gap-1.5 min-h-[42px] px-3.5 rounded-xl border text-xs font-bold cursor-pointer transition-colors ${
+                className={`inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[42px] px-3.5 rounded-xl border text-xs font-bold cursor-pointer transition-colors ${
                   matVisibility === 'public'
                     ? 'bg-emerald-50 border-[#0d9488] text-[#0f766e]'
                     : 'bg-white border-slate-200 text-slate-600 hover:text-[#0b2545]'
@@ -809,7 +809,7 @@ export function AdminMediaHubView({
               <button
                 type="button"
                 onClick={() => setMatVisibility('admin_only')}
-                className={`inline-flex items-center gap-1.5 min-h-[42px] px-3.5 rounded-xl border text-xs font-bold cursor-pointer transition-colors ${
+                className={`inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[42px] px-3.5 rounded-xl border text-xs font-bold cursor-pointer transition-colors ${
                   matVisibility === 'admin_only'
                     ? 'bg-[#0b2545] border-[#0b2545] text-white'
                     : 'bg-white border-slate-200 text-slate-600 hover:text-[#0b2545]'
@@ -968,7 +968,7 @@ export function AdminMediaHubView({
                             download={item.fileName || undefined}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-xl bg-white border border-slate-200 hover:border-[#0d9488] text-xs font-bold text-[#0b2545]"
+                            className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-3 rounded-xl bg-white border border-slate-200 hover:border-[#0d9488] text-xs font-bold text-[#0b2545]"
                           >
                             <Download className="w-3.5 h-3.5 text-[#0d9488]" />
                             <span>Öffnen</span>
@@ -979,7 +979,7 @@ export function AdminMediaHubView({
                             href={item.externalUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-xl bg-white border border-slate-200 hover:border-[#0d9488] text-xs font-bold text-[#0b2545]"
+                            className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[38px] px-3 rounded-xl bg-white border border-slate-200 hover:border-[#0d9488] text-xs font-bold text-[#0b2545]"
                           >
                             <Link2 className="w-3.5 h-3.5 text-[#0d9488]" />
                             <span>Link öffnen</span>
@@ -993,7 +993,7 @@ export function AdminMediaHubView({
                           type="button"
                           disabled={busyItemId === item.id}
                           onClick={() => void handleToggleVisibility(item)}
-                          className="inline-flex items-center gap-1 min-h-[38px] px-2.5 rounded-xl bg-white border border-slate-200 hover:border-[#0d9488] text-xs font-bold text-[#0b2545] cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[38px] px-2.5 rounded-xl bg-white border border-slate-200 hover:border-[#0d9488] text-xs font-bold text-[#0b2545] cursor-pointer disabled:opacity-50"
                         >
                           {item.visibility === 'public' ? (
                             <>
@@ -1012,7 +1012,7 @@ export function AdminMediaHubView({
                           disabled={busyItemId === item.id}
                           onClick={() => void handleDeleteMaterial(item.id)}
                           aria-label={`${item.title} löschen`}
-                          className="inline-flex items-center justify-center min-w-[38px] min-h-[38px] px-2.5 rounded-xl bg-red-50 border border-red-200 hover:bg-red-100 text-red-700 text-xs font-bold cursor-pointer disabled:opacity-50"
+                          className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] sm:min-w-[38px] sm:min-h-[38px] px-2.5 rounded-xl bg-red-50 border border-red-200 hover:bg-red-100 text-red-700 text-xs font-bold cursor-pointer disabled:opacity-50"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>

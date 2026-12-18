@@ -1,5 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
   CheckCircle2,
   FlaskConical,
   Pause,
@@ -1054,9 +1058,9 @@ export function SnakeGameModal({
         const cols = SNAKE_DEFAULT_CONFIG.cols;
         const rows = SNAKE_DEFAULT_CONFIG.rows;
 
-        const maxW = Math.max(280, rect.width - 12);
-        const maxH = Math.max(240, rect.height - 12);
-        const cellPx = Math.max(20, Math.floor(Math.min(maxW / cols, maxH / rows)));
+        const maxW = Math.max(240, rect.width - 12);
+        const maxH = Math.max(200, rect.height - 12);
+        const cellPx = Math.max(16, Math.floor(Math.min(maxW / cols, maxH / rows)));
         const boardW = cellPx * cols;
         const boardH = cellPx * rows;
 
@@ -1281,8 +1285,8 @@ export function SnakeGameModal({
       aria-label="3BT1 Lab-Snake Lernspiel"
     >
       {/* Unified Perimeter Top HUD Strip (above board, never covering playing cells) */}
-      <header className="shrink-0 px-3 sm:px-6 py-2.5 bg-[#081b33] border-b border-emerald-400/20 flex items-center justify-between gap-2 sm:gap-4">
-        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+      <header className="shrink-0 px-3 sm:px-6 py-2 sm:py-2.5 bg-[#081b33] border-b border-emerald-400/20 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-2 gap-y-1.5 sm:gap-4">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 order-1">
           <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-center overflow-hidden shrink-0">
             <img
               src={cleanPreviewUrls?.flask || SNAKE_ART_ASSETS.flask}
@@ -1291,8 +1295,9 @@ export function SnakeGameModal({
             />
           </div>
           <div className="leading-tight min-w-0">
-            <h2 className="font-display text-sm sm:text-base font-extrabold text-white tracking-tight whitespace-nowrap truncate">
-              3BT1 · Lab-Snake
+            <h2 className="font-display text-sm sm:text-base font-extrabold text-white tracking-tight whitespace-nowrap">
+              <span className="sm:hidden">Lab-Snake</span>
+              <span className="hidden sm:inline">3BT1 · Lab-Snake</span>
             </h2>
             <p className="hidden sm:block text-[11px] text-emerald-200/80 font-medium">
               Steuerung: W / A / S / D oder Pfeiltasten
@@ -1301,22 +1306,22 @@ export function SnakeGameModal({
         </div>
 
         {/* Central Tabular Telemetry Strip */}
-        <div className="flex items-center gap-3 sm:gap-7 shrink-0">
-          <div className="flex items-center gap-2 sm:gap-2.5">
+        <div className="flex items-center justify-between sm:justify-center gap-3 sm:gap-7 w-full sm:w-auto order-3 sm:order-2 pt-1.5 sm:pt-0 border-t border-white/10 sm:border-t-0 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5">
             <img
               src={cleanPreviewUrls?.flask || SNAKE_ART_ASSETS.flask}
               alt=""
               aria-hidden="true"
-              className="w-7 h-7 rounded-lg bg-white/95 p-0.5 object-contain shadow-xs"
+              className="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-white/95 p-0.5 object-contain shadow-xs"
             />
-            <div>
+            <div className="flex items-baseline sm:block gap-1.5">
               <div className="text-[10px] font-bold uppercase tracking-wider text-purple-200 whitespace-nowrap">
                 <span className="hidden sm:inline">Erlenmeyer-</span>Kolben
               </div>
               <div
                 id="snake-flask-counter"
                 data-testid="snake-flask-counter"
-                className="font-display text-xl sm:text-2xl font-extrabold text-white tabular-nums leading-none"
+                className="font-display text-base sm:text-2xl font-extrabold text-white tabular-nums leading-none"
               >
                 {flasksEaten}
               </div>
@@ -1325,12 +1330,13 @@ export function SnakeGameModal({
 
           <div className="hidden sm:block h-7 w-px bg-white/15" />
 
-          <div className="hidden sm:block">
+          <div className="flex items-baseline sm:block gap-1.5">
             <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-200/85">
-              Nächste Frage
+              <span className="sm:hidden">Frage</span>
+              <span className="hidden sm:inline">Nächste Frage</span>
             </div>
-            <div className="font-display text-base sm:text-lg font-extrabold text-emerald-300 tabular-nums leading-tight">
-              {progressTowardQuiz} / {SNAKE_DEFAULT_CONFIG.quizEveryFlasks}
+            <div className="font-display text-sm sm:text-lg font-extrabold text-emerald-300 tabular-nums leading-tight">
+              {progressTowardQuiz}/{SNAKE_DEFAULT_CONFIG.quizEveryFlasks}
             </div>
           </div>
 
@@ -1343,25 +1349,25 @@ export function SnakeGameModal({
             </div>
           </div>
 
-          <div className="hidden sm:block">
+          <div className="flex items-baseline sm:block gap-1.5">
             <div className="text-[10px] font-bold uppercase tracking-wider text-amber-200/90">
               Bestwert
             </div>
-            <div className="font-display text-base sm:text-lg font-extrabold text-amber-300 tabular-nums leading-tight">
+            <div className="font-display text-sm sm:text-lg font-extrabold text-amber-300 tabular-nums leading-tight">
               {highScore}
             </div>
           </div>
         </div>
 
         {/* Right Square Utility Controls */}
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 order-2 sm:order-3">
           <button
             type="button"
             tabIndex={-1}
             onClick={toggleMute}
             aria-label={muted ? 'Ton einschalten' : 'Ton stummschalten'}
             title="Ton [M]"
-            className="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer transition-colors"
+            className="w-11 h-11 sm:w-10 sm:h-10 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer transition-colors"
           >
             {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
           </button>
@@ -1373,7 +1379,7 @@ export function SnakeGameModal({
               onClick={togglePause}
               aria-label={screenState === 'PAUSED' ? 'Fortsetzen' : 'Pausieren'}
               title="Pause [P]"
-              className="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer transition-colors"
+              className="w-11 h-11 sm:w-10 sm:h-10 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer transition-colors"
             >
               {screenState === 'PAUSED' ? (
                 <Play className="w-4 h-4" />
@@ -1392,7 +1398,7 @@ export function SnakeGameModal({
             }}
             aria-label="Neu starten"
             title="Neustart [R]"
-            className="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer transition-colors"
+            className="w-11 h-11 sm:w-10 sm:h-10 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer transition-colors"
           >
             <RotateCcw className="w-4 h-4" />
           </button>
@@ -1403,7 +1409,7 @@ export function SnakeGameModal({
             onClick={onClose}
             aria-label="Spiel schließen"
             title="Schließen [Esc]"
-            className="w-10 h-10 rounded-xl bg-white/10 hover:bg-red-500/80 text-white flex items-center justify-center cursor-pointer transition-colors"
+            className="w-11 h-11 sm:w-10 sm:h-10 rounded-xl bg-white/10 hover:bg-red-500/80 text-white flex items-center justify-center cursor-pointer transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -1476,8 +1482,8 @@ export function SnakeGameModal({
 
         {/* Title Screen Overlay with user's bespoke Bio-Snake Start Banners */}
         {screenState === 'READY' && (
-          <div className="absolute inset-0 z-20 bg-[#081b33]/92 flex items-center justify-center p-4 sm:p-6">
-            <div className="w-full max-w-2xl rounded-3xl bg-white border border-[#d8e6df] overflow-hidden shadow-2xl text-center">
+          <div className="absolute inset-0 z-20 bg-[#081b33]/92 flex items-center justify-center p-3.5 sm:p-6 overflow-y-auto">
+            <div className="w-full max-w-2xl max-h-[calc(100dvh-6.5rem)] overflow-y-auto my-auto rounded-3xl bg-white border border-[#d8e6df] shadow-2xl text-center">
               <button
                 type="button"
                 onClick={resetAndStartGame}
@@ -1487,16 +1493,16 @@ export function SnakeGameModal({
                 <img
                   src={SNAKE_ART_ASSETS.bannerWide}
                   alt="Bio-Snake Spiel starten Banner"
-                  className="hidden sm:block w-full aspect-video max-h-[54vh] object-cover"
+                  className="hidden sm:block w-full aspect-video max-h-[50vh] object-cover"
                 />
                 <img
                   src={SNAKE_ART_ASSETS.bannerSquare}
                   alt="Bio-Snake Spiel starten Banner"
-                  className="block sm:hidden w-full aspect-square max-h-[52vh] object-cover"
+                  className="block sm:hidden w-full aspect-square max-h-[42vh] object-cover"
                 />
               </button>
 
-              <div className="p-4 sm:p-6 space-y-3.5 bg-white">
+              <div className="p-4 sm:p-6 space-y-3 bg-white">
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-xl mx-auto">
                   Friss leuchtende Erlenmeyer-Kolben. Alle{' '}
                   <strong className="text-[#0b2545]">5 Kolben</strong> wartet eine
@@ -1512,8 +1518,11 @@ export function SnakeGameModal({
                   Spiel starten
                 </button>
 
-                <p className="text-xs font-medium text-slate-500">
+                <p className="hidden sm:block text-xs font-medium text-slate-500">
                   W / A / S / D Steuern · P Pause · R Neustart · Enter / Leertaste Start
+                </p>
+                <p className="sm:hidden text-xs font-medium text-slate-500">
+                  Wischen auf dem Feld oder Steuerkreuz unten benutzen
                 </p>
               </div>
             </div>
@@ -1522,8 +1531,8 @@ export function SnakeGameModal({
 
         {/* Pause Modal */}
         {screenState === 'PAUSED' && (
-          <div className="absolute inset-0 z-20 bg-[#081b33]/80 flex items-center justify-center p-5">
-            <div className="w-full max-w-sm rounded-3xl bg-white border border-[#d8e6df] p-6 shadow-2xl text-center space-y-4">
+          <div className="absolute inset-0 z-20 bg-[#081b33]/80 flex items-center justify-center p-4 overflow-y-auto">
+            <div className="w-full max-w-sm max-h-[calc(100dvh-6.5rem)] overflow-y-auto my-auto rounded-3xl bg-white border border-[#d8e6df] p-5 sm:p-6 shadow-2xl text-center space-y-4">
               <h2 className="font-display text-2xl font-extrabold text-[#0b2545]">
                 Spiel pausiert
               </h2>
@@ -1545,14 +1554,14 @@ export function SnakeGameModal({
                 <button
                   type="button"
                   onClick={togglePause}
-                  className="w-full min-h-[44px] rounded-xl bg-[#0d9488] hover:bg-[#0f766e] text-white font-bold text-sm cursor-pointer transition-colors"
+                  className="w-full min-h-[46px] rounded-xl bg-[#0d9488] hover:bg-[#0f766e] text-white font-bold text-sm cursor-pointer transition-colors"
                 >
                   Weiter spielen
                 </button>
                 <button
                   type="button"
                   onClick={resetAndStartGame}
-                  className="w-full min-h-[44px] rounded-xl border border-slate-300 hover:bg-slate-50 text-[#0b2545] font-bold text-sm cursor-pointer transition-colors"
+                  className="w-full min-h-[46px] rounded-xl border border-slate-300 hover:bg-slate-50 text-[#0b2545] font-bold text-sm cursor-pointer transition-colors"
                 >
                   Neu starten
                 </button>
@@ -1563,10 +1572,10 @@ export function SnakeGameModal({
 
         {/* 5-Erlenmeyer Quiz Checkpoint Modal */}
         {screenState === 'QUIZ_GATE' && activeQuestion && (
-          <div className="absolute inset-0 z-20 bg-[#081b33]/88 flex items-center justify-center p-4 sm:p-6">
+          <div className="absolute inset-0 z-20 bg-[#081b33]/88 flex items-center justify-center p-3.5 sm:p-6 overflow-y-auto">
             <div
               id="snake-quiz-modal"
-              className="w-full max-w-xl rounded-3xl bg-white border border-emerald-300 p-5 sm:p-7 shadow-2xl space-y-4"
+              className="w-full max-w-xl max-h-[calc(100dvh-6.5rem)] overflow-y-auto my-auto rounded-3xl bg-white border border-emerald-300 p-5 sm:p-7 shadow-2xl space-y-4"
             >
               <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#0f766e]">
                 <span>Wissens-Check nach {flasksEaten} Kolben</span>
@@ -1649,8 +1658,8 @@ export function SnakeGameModal({
 
         {/* Game Over Modal showcasing the flattened K.O. snake expression */}
         {screenState === 'GAME_OVER' && (
-          <div className="absolute inset-0 z-20 bg-[#081b33]/88 flex items-center justify-center p-5">
-            <div className="w-full max-w-md rounded-3xl bg-white border border-[#d8e6df] p-6 sm:p-7 shadow-2xl text-center space-y-5">
+          <div className="absolute inset-0 z-20 bg-[#081b33]/88 flex items-center justify-center p-4 overflow-y-auto">
+            <div className="w-full max-w-md max-h-[calc(100dvh-6.5rem)] overflow-y-auto my-auto rounded-3xl bg-white border border-[#d8e6df] p-5 sm:p-7 shadow-2xl text-center space-y-5">
               <div>
                 <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-amber-50 border border-amber-200 p-1.5 mb-2 overflow-hidden">
                   {cleanPreviewUrls?.headImpact ? (
@@ -1715,6 +1724,93 @@ export function SnakeGameModal({
           </div>
         )}
       </div>
+
+      {/* Ergonomic Mobile Thumb D-Pad below stage during active gameplay */}
+      {(screenState === 'PLAYING' || screenState === 'PAUSED' || screenState === 'DYING') && (
+        <div
+          data-testid="snake-mobile-dpad"
+          className="md:hidden shrink-0 px-4 pt-2 pb-[max(0.65rem,env(safe-area-inset-bottom))] bg-[#081b33] border-t border-emerald-400/20 flex flex-col items-center select-none touch-manipulation"
+        >
+          <button
+            type="button"
+            data-testid="snake-dpad-up"
+            aria-label="Nach oben steuern"
+            onPointerDown={(e) => {
+              e.preventDefault();
+              if (screenRef.current === 'PLAYING') {
+                simRef.current = enqueueSnakeDirection(simRef.current, 'UP');
+              }
+            }}
+            onClick={() => {
+              if (screenRef.current === 'PLAYING') {
+                simRef.current = enqueueSnakeDirection(simRef.current, 'UP');
+              }
+            }}
+            className="w-15 h-12 rounded-2xl bg-white/12 active:bg-[#0d9488] border border-emerald-300/35 text-white flex items-center justify-center shadow-sm cursor-pointer touch-manipulation"
+          >
+            <ArrowUp className="w-6 h-6" />
+          </button>
+          <div className="flex items-center justify-center gap-3 mt-1.5">
+            <button
+              type="button"
+              data-testid="snake-dpad-left"
+              aria-label="Nach links steuern"
+              onPointerDown={(e) => {
+                e.preventDefault();
+                if (screenRef.current === 'PLAYING') {
+                  simRef.current = enqueueSnakeDirection(simRef.current, 'LEFT');
+                }
+              }}
+              onClick={() => {
+                if (screenRef.current === 'PLAYING') {
+                  simRef.current = enqueueSnakeDirection(simRef.current, 'LEFT');
+                }
+              }}
+              className="w-15 h-12 rounded-2xl bg-white/12 active:bg-[#0d9488] border border-emerald-300/35 text-white flex items-center justify-center shadow-sm cursor-pointer touch-manipulation"
+            >
+              <ArrowLeft className="w-6 h-6" />
+            </button>
+            <button
+              type="button"
+              data-testid="snake-dpad-down"
+              aria-label="Nach unten steuern"
+              onPointerDown={(e) => {
+                e.preventDefault();
+                if (screenRef.current === 'PLAYING') {
+                  simRef.current = enqueueSnakeDirection(simRef.current, 'DOWN');
+                }
+              }}
+              onClick={() => {
+                if (screenRef.current === 'PLAYING') {
+                  simRef.current = enqueueSnakeDirection(simRef.current, 'DOWN');
+                }
+              }}
+              className="w-15 h-12 rounded-2xl bg-white/12 active:bg-[#0d9488] border border-emerald-300/35 text-white flex items-center justify-center shadow-sm cursor-pointer touch-manipulation"
+            >
+              <ArrowDown className="w-6 h-6" />
+            </button>
+            <button
+              type="button"
+              data-testid="snake-dpad-right"
+              aria-label="Nach rechts steuern"
+              onPointerDown={(e) => {
+                e.preventDefault();
+                if (screenRef.current === 'PLAYING') {
+                  simRef.current = enqueueSnakeDirection(simRef.current, 'RIGHT');
+                }
+              }}
+              onClick={() => {
+                if (screenRef.current === 'PLAYING') {
+                  simRef.current = enqueueSnakeDirection(simRef.current, 'RIGHT');
+                }
+              }}
+              className="w-15 h-12 rounded-2xl bg-white/12 active:bg-[#0d9488] border border-emerald-300/35 text-white flex items-center justify-center shadow-sm cursor-pointer touch-manipulation"
+            >
+              <ArrowRight className="w-6 h-6" />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

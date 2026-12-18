@@ -288,20 +288,20 @@ export function ProfileView({
 
   return (
     <section aria-label="Mein Profil und Avatar">
-      <div className="bg-gradient-to-br from-[#0b2545] via-[#0d9488] to-[#16a34a] text-white p-6 sm:p-7 rounded-3xl mb-6 shadow-md">
-        <h2 className="text-2xl font-bold mb-1.5">Dein Account &amp; Avatar</h2>
-        <p className="text-sm text-white/90 max-w-2xl">
+      <div className="bg-gradient-to-br from-[#0b2545] via-[#0d9488] to-[#16a34a] text-white p-5 sm:p-7 rounded-2xl sm:rounded-3xl mb-5 sm:mb-6 shadow-md">
+        <h2 className="text-xl sm:text-2xl font-bold mb-1">Dein Account &amp; Avatar</h2>
+        <p className="text-xs sm:text-sm text-white/90 max-w-2xl">
           Wähle deinen Benutzernamen und stelle dir deinen Charakter mit Outfits,
           Haaren, Augen und Mund individuell zusammen!
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-6 items-start">
-        <div className="bg-white rounded-3xl p-6 border border-[#d8e6df] shadow-sm text-center lg:sticky lg:top-20">
-          <div className="w-48 mx-auto mb-4">
-            <AvatarCanvas avatar={draftAvatar} square className="w-48 h-48 mx-auto" />
+      <div className="grid grid-cols-1 lg:grid-cols-[310px_1fr] gap-5 sm:gap-6 items-start">
+        <div className="bg-white rounded-3xl p-4 sm:p-6 border border-[#d8e6df] shadow-sm text-center lg:sticky lg:top-20">
+          <div className="w-32 sm:w-48 mx-auto mb-3 sm:mb-4">
+            <AvatarCanvas avatar={draftAvatar} square className="w-32 h-32 sm:w-48 sm:h-48 mx-auto" />
           </div>
-          <h3 className="text-xl font-bold text-[#0b2545] mb-1.5">
+          <h3 className="text-lg sm:text-xl font-bold text-[#0b2545] mb-1">
             {username.trim() || 'Benutzer'}
           </h3>
           {profile.titleText && (
@@ -321,7 +321,7 @@ export function ProfileView({
           </div>
         </div>
 
-        <div className="bg-white rounded-3xl p-6 sm:p-7 border border-[#d8e6df] shadow-sm">
+        <div className="bg-white rounded-3xl p-5 sm:p-7 border border-[#d8e6df] shadow-sm">
           {saveSuccess && (
             <div className="flex items-center gap-3 text-emerald-900 bg-emerald-50 border border-emerald-200 px-4 py-3 rounded-xl text-sm font-semibold mb-5">
               <div className="w-11 h-11 shrink-0 flex items-center justify-center">
@@ -362,7 +362,7 @@ export function ProfileView({
                 setUsername(e.target.value);
               }}
               placeholder="z.B. BioGenie99"
-              className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:border-[#0d9488]"
+              className="w-full min-h-[44px] px-3.5 py-2.5 border border-slate-300 rounded-xl text-base sm:text-sm bg-white focus:outline-none focus:border-[#0d9488]"
             />
           </div>
 
@@ -539,7 +539,7 @@ export function ProfileView({
               </div>
             ) : (
               <>
-                <div className="flex flex-wrap gap-2 mb-4" role="tablist">
+                <div className="grid grid-cols-4 sm:flex sm:flex-wrap gap-1.5 sm:gap-2 mb-4" role="tablist">
                   {(
                     [
                       { id: 'outfit', label: 'Outfit' },
@@ -554,7 +554,7 @@ export function ProfileView({
                       role="tab"
                       aria-selected={activeTab === tab.id}
                       onClick={() => setActiveTab(tab.id)}
-                      className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-colors cursor-pointer whitespace-nowrap ${
+                      className={`min-h-[44px] px-2 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-colors cursor-pointer whitespace-nowrap ${
                         activeTab === tab.id
                           ? 'bg-[#0b2545] text-white border-[#0b2545]'
                           : 'bg-[#f4f7f6] text-[#0b2545] border-[#d8e6df] hover:bg-emerald-50'
@@ -611,7 +611,7 @@ export function ProfileView({
               id="profile-save-btn"
               disabled={saving}
               onClick={handleSave}
-              className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#0b2545] via-[#0d9488] to-[#16a34a] text-white font-semibold text-sm sm:text-base cursor-pointer hover:opacity-95 disabled:opacity-60"
+              className="w-full min-h-[48px] py-3 px-4 rounded-xl bg-gradient-to-r from-[#0b2545] via-[#0d9488] to-[#16a34a] text-white font-semibold text-sm sm:text-base cursor-pointer hover:opacity-95 disabled:opacity-60"
             >
               {saving ? 'Speichern...' : 'Profil & Charakter speichern'}
             </button>
@@ -644,7 +644,7 @@ export function ProfileView({
                   value={teacherSubject}
                   onChange={(e) => setTeacherSubject(e.target.value as TeacherSubjectId)}
                   aria-label="Unterrichtsfach für Lehrer-Zugang"
-                  className="px-3 py-2.5 border border-slate-300 rounded-xl text-xs sm:text-sm font-semibold text-[#0b2545] bg-white focus:outline-none focus:border-[#0d9488]"
+                  className="min-h-[44px] px-3 py-2.5 border border-slate-300 rounded-xl text-base sm:text-sm font-semibold text-[#0b2545] bg-white focus:outline-none focus:border-[#0d9488]"
                 >
                   {TEACHER_SUBJECT_OPTIONS.map((opt) => (
                     <option key={opt.id} value={opt.id}>
@@ -658,13 +658,13 @@ export function ProfileView({
                   onChange={(e) => setTeacherPassword(e.target.value)}
                   placeholder="Lehrer-Passwort (Nachname)"
                   aria-label="Lehrer-Passwort (Nachname)"
-                  className="px-3 py-2.5 border border-slate-300 rounded-xl text-xs sm:text-sm bg-white focus:outline-none focus:border-[#0d9488]"
+                  className="min-h-[44px] px-3 py-2.5 border border-slate-300 rounded-xl text-base sm:text-sm bg-white focus:outline-none focus:border-[#0d9488]"
                 />
               </div>
               <button
                 type="submit"
                 disabled={activatingTeacher}
-                className="inline-flex items-center justify-center min-h-[42px] px-4 rounded-xl bg-[#0b2545] hover:bg-[#133868] text-white text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-60"
+                className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-xl bg-[#0b2545] hover:bg-[#133868] text-white text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-60"
               >
                 {activatingTeacher ? 'Aktiviere...' : 'Lehrer-Zugang jetzt aktivieren'}
               </button>

@@ -112,3 +112,19 @@ test('scrolls smoothly up back to nav tabs when stepping from scrolled #test-gri
   assert.equal(res.shouldScroll, true);
   assert.equal(res.targetScrollY, 0);
 });
+
+test('does not scroll when spotlighting a fixed mobile bottom navigation button', () => {
+  const res = computeTourScrollTargetY({
+    hasTarget: true,
+    targetTop: 784,
+    targetHeight: 60,
+    scrollY: 320,
+    viewportHeight: 844,
+    viewportWidth: 390,
+    prefer: 'top',
+    isInFixedChrome: true,
+    docHeight: 2200,
+  });
+  assert.equal(res.shouldScroll, false);
+  assert.equal(res.targetScrollY, 320);
+});

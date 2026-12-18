@@ -7,6 +7,7 @@ export interface TourScrollInput {
   viewportWidth: number;
   prefer?: 'top' | 'bottom';
   isInHeader?: boolean;
+  isInFixedChrome?: boolean;
   docHeight?: number;
 }
 
@@ -37,8 +38,13 @@ export function computeTourScrollTargetY(input: TourScrollInput): TourScrollResu
     viewportWidth,
     prefer,
     isInHeader = false,
+    isInFixedChrome = false,
     docHeight,
   } = input;
+
+  if (isInFixedChrome && !isInHeader) {
+    return { shouldScroll: false, targetScrollY: Math.max(0, Math.round(scrollY)) };
+  }
 
   if (!hasTarget || isInHeader) {
     if (scrollY > 40) {

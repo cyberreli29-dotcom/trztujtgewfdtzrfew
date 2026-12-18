@@ -1277,7 +1277,7 @@ export function MitschriftStudioModal({
                 type="button"
                 onClick={handleClose}
                 aria-label="Zurück zum Fach"
-                className="inline-flex items-center justify-center gap-1.5 min-w-[38px] min-h-[38px] sm:px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-[#0b2545] cursor-pointer shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] sm:min-h-[38px] sm:px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-[#0b2545] cursor-pointer shrink-0"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span className="hidden sm:inline">Zurück</span>
@@ -1317,7 +1317,7 @@ export function MitschriftStudioModal({
 
             <span
               data-testid="mitschrift-page-indicator"
-              className="font-mono text-xs font-bold text-[#0d9488] tabular-nums shrink-0"
+              className="hidden sm:inline font-mono text-xs font-bold text-[#0d9488] tabular-nums shrink-0"
             >
               S. {visiblePageNum}/{pages.length}
             </span>
@@ -1352,7 +1352,7 @@ export function MitschriftStudioModal({
                   type="button"
                   onClick={() => handleAddPage()}
                   title="Neue Seite hinzufügen"
-                  className="inline-flex items-center gap-1 px-2.5 min-h-[38px] rounded-xl border border-slate-200 bg-white hover:border-[#0d9488] text-xs font-bold text-[#0b2545] cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-1 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-[38px] px-2.5 rounded-xl border border-slate-200 bg-white hover:border-[#0d9488] text-xs font-bold text-[#0b2545] cursor-pointer whitespace-nowrap"
                 >
                   <FilePlus2 className="w-3.5 h-3.5 text-[#0d9488]" />
                   <span className="hidden sm:inline">+ Seite</span>
@@ -1366,7 +1366,7 @@ export function MitschriftStudioModal({
                     title="Bild oder PowerPoint importieren"
                     aria-expanded={showImportMenu}
                     onClick={() => setShowImportMenu((v) => !v)}
-                    className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 min-h-[38px] rounded-xl border border-slate-200 bg-white hover:border-[#0d9488] text-xs font-bold text-[#0b2545] cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-[38px] px-2.5 sm:px-3 rounded-xl border border-slate-200 bg-white hover:border-[#0d9488] text-xs font-bold text-[#0b2545] cursor-pointer whitespace-nowrap"
                   >
                     <FileUp className="w-3.5 h-3.5 text-[#0d9488]" />
                     <span className="hidden sm:inline">Import</span>
@@ -1443,7 +1443,7 @@ export function MitschriftStudioModal({
                     aria-pressed={unitPanelOpen}
                     onClick={() => setUnitPanelOpen((v) => !v)}
                     title="Lerneinheiten & PowerPoint neben der Mitschrift öffnen"
-                    className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 min-h-[38px] rounded-xl border text-xs font-bold cursor-pointer whitespace-nowrap transition-colors ${
+                    className={`inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-[38px] px-2.5 sm:px-3 rounded-xl border text-xs font-bold cursor-pointer whitespace-nowrap transition-colors ${
                       unitPanelOpen
                         ? 'bg-[#0b2545] text-white border-[#0b2545] shadow-xs'
                         : 'bg-emerald-50 text-[#0b2545] border-emerald-200 hover:border-[#0d9488]'
@@ -1460,7 +1460,7 @@ export function MitschriftStudioModal({
                   onClick={() => void performSave()}
                   disabled={saveState === 'saving'}
                   title="Mitschrift speichern"
-                  className={`inline-flex items-center gap-1.5 px-2.5 min-h-[38px] rounded-xl border text-xs font-bold cursor-pointer whitespace-nowrap transition-colors ${
+                  className={`inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-[38px] px-2.5 rounded-xl border text-xs font-bold cursor-pointer whitespace-nowrap transition-colors ${
                     saveState === 'saved'
                       ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
                       : 'border-[#0b2545] bg-[#0b2545] text-white'
@@ -1485,7 +1485,7 @@ export function MitschriftStudioModal({
               type="button"
               data-testid="mitschrift-assistant-btn"
               onClick={() => onOpenAssistant(captureCurrentPageDataUrl)}
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 min-h-[38px] rounded-xl bg-gradient-to-r from-[#0b2545] to-[#0d9488] text-white text-xs font-bold shadow-xs hover:opacity-95 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-[38px] px-2.5 sm:px-3 rounded-xl bg-gradient-to-r from-[#0b2545] to-[#0d9488] text-white text-xs font-bold shadow-xs hover:opacity-95 cursor-pointer whitespace-nowrap"
             >
               <Sparkles className="w-3.5 h-3.5 text-emerald-300" />
               <span className="hidden sm:inline">KI-Assistent</span>
@@ -1496,7 +1496,7 @@ export function MitschriftStudioModal({
               aria-pressed={isFullscreen}
               aria-label={isFullscreen ? 'Vollbild beenden' : 'Vollbild öffnen'}
               onClick={toggleFullscreen}
-              className={`inline-flex items-center gap-1.5 px-2.5 min-h-[38px] rounded-xl border text-xs font-bold cursor-pointer transition-colors whitespace-nowrap ${
+              className={`inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-[38px] px-2.5 rounded-xl border text-xs font-bold cursor-pointer transition-colors whitespace-nowrap ${
                 isFullscreen
                   ? 'bg-[#0b2545] text-white border-[#0b2545]'
                   : 'bg-white text-[#0b2545] border-slate-200 hover:border-[#0d9488]'
@@ -1551,6 +1551,12 @@ export function MitschriftStudioModal({
               className="min-w-0 flex-1 px-2 py-1 rounded-lg border border-slate-200 bg-slate-50/80 focus:border-[#0d9488] focus:bg-white font-display text-xs font-bold text-[#0b2545] focus:outline-none"
             />
           )}
+          <span
+            data-testid="mitschrift-page-indicator-mobile"
+            className="font-mono text-xs font-bold text-[#0d9488] tabular-nums shrink-0"
+          >
+            S. {visiblePageNum}/{pages.length}
+          </span>
         </div>
       </header>
 
@@ -1684,7 +1690,7 @@ export function MitschriftStudioModal({
               data-testid="pen-style-popover"
               role="dialog"
               aria-label="Stiftart auswählen"
-              className="absolute right-[calc(100%+8px)] top-0 w-64 bg-white border border-slate-200 rounded-2xl shadow-2xl p-2.5 z-40 space-y-1.5"
+              className="absolute right-[calc(100%+8px)] top-0 w-64 max-w-[calc(100vw-92px)] bg-white border border-slate-200 rounded-2xl shadow-2xl p-2.5 z-40 space-y-1.5"
             >
               <div className="flex items-center justify-between px-1 pb-1 border-b border-slate-100">
                 <span className="text-xs font-bold text-[#0b2545]">
@@ -1859,7 +1865,7 @@ export function MitschriftStudioModal({
                           setShowPenPicker(false);
                           if (tool.id !== 'select' as string) setSelectedImageId(null);
                         }}
-                        className={`w-full h-7.5 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+                        className={`w-full min-h-[36px] sm:h-7.5 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
                           active
                             ? 'bg-[#0d9488] text-white shadow-xs'
                             : 'bg-slate-50 text-[#0b2545] hover:bg-emerald-50 hover:text-[#0d9488]'
@@ -1881,7 +1887,7 @@ export function MitschriftStudioModal({
                       setActiveTool('select');
                       setShowPenPicker(false);
                     }}
-                    className={`w-full h-7.5 rounded-lg flex items-center justify-center gap-0.5 text-[10px] font-bold transition-colors cursor-pointer ${
+                    className={`w-full min-h-[36px] sm:h-7.5 rounded-lg flex items-center justify-center gap-0.5 text-[10px] font-bold transition-colors cursor-pointer ${
                       activeTool === 'select'
                         ? 'bg-[#0d9488] text-white shadow-xs'
                         : 'bg-slate-50 text-[#0b2545] hover:bg-emerald-50 hover:text-[#0d9488]'
@@ -1899,7 +1905,7 @@ export function MitschriftStudioModal({
                       setActiveTool('pan');
                       setShowPenPicker(false);
                     }}
-                    className={`w-full h-7.5 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+                    className={`w-full min-h-[36px] sm:h-7.5 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
                       activeTool === 'pan'
                         ? 'bg-[#0d9488] text-white shadow-xs'
                         : 'bg-slate-50 text-[#0b2545] hover:bg-emerald-50 hover:text-[#0d9488]'
@@ -2069,7 +2075,7 @@ export function MitschriftStudioModal({
                   title="Rückgängig (Strg+Z)"
                   disabled={!canUndo}
                   onClick={handleUndo}
-                  className="w-full h-7 rounded-lg flex items-center justify-center bg-slate-50 text-[#0b2545] hover:bg-slate-100 disabled:opacity-35 cursor-pointer"
+                  className="w-full min-h-[36px] sm:h-7 rounded-lg flex items-center justify-center bg-slate-50 text-[#0b2545] hover:bg-slate-100 disabled:opacity-35 cursor-pointer"
                 >
                   <Undo2 className="w-3.5 h-3.5" />
                 </button>
@@ -2079,7 +2085,7 @@ export function MitschriftStudioModal({
                   title="Wiederholen (Strg+Y)"
                   disabled={!canRedo}
                   onClick={handleRedo}
-                  className="w-full h-7 rounded-lg flex items-center justify-center bg-slate-50 text-[#0b2545] hover:bg-slate-100 disabled:opacity-35 cursor-pointer"
+                  className="w-full min-h-[36px] sm:h-7 rounded-lg flex items-center justify-center bg-slate-50 text-[#0b2545] hover:bg-slate-100 disabled:opacity-35 cursor-pointer"
                 >
                   <Redo2 className="w-3.5 h-3.5" />
                 </button>
@@ -2095,7 +2101,7 @@ export function MitschriftStudioModal({
               title={`Zoom (${zoomPercent}%)`}
               onClick={() => stepZoom(1)}
               disabled={zoomPercent >= MAX_WORKSHEET_ZOOM}
-              className="w-full h-7 rounded-lg flex items-center justify-center bg-slate-50 text-[#0b2545] hover:bg-slate-100 disabled:opacity-35 cursor-pointer"
+              className="w-full min-h-[36px] sm:h-7 rounded-lg flex items-center justify-center bg-slate-50 text-[#0b2545] hover:bg-slate-100 disabled:opacity-35 cursor-pointer"
             >
               <ZoomIn className="w-3.5 h-3.5" />
             </button>
@@ -2105,7 +2111,7 @@ export function MitschriftStudioModal({
               title="Herauszoomen"
               onClick={() => stepZoom(-1)}
               disabled={zoomPercent <= MIN_WORKSHEET_ZOOM}
-              className="w-full h-7 rounded-lg flex items-center justify-center bg-slate-50 text-[#0b2545] hover:bg-slate-100 disabled:opacity-35 cursor-pointer"
+              className="w-full min-h-[36px] sm:h-7 rounded-lg flex items-center justify-center bg-slate-50 text-[#0b2545] hover:bg-slate-100 disabled:opacity-35 cursor-pointer"
             >
               <ZoomOut className="w-3.5 h-3.5" />
             </button>

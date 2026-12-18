@@ -486,33 +486,41 @@ export function Dashboard() {
       },
       {
         target: '#nav-chat-btn',
+        mobileTarget: '#mobile-nav-chat-btn',
         mood: 'excited',
         view: 'tests',
         prefer: 'bottom',
+        mobilePrefer: 'top',
         title: 'Klassen-Chat in Echtzeit',
         text: 'Im Klassen-Chat schreiben alle angemeldeten Mitschülerinnen, Mitschüler und Admins live miteinander.',
       },
       {
         target: '#nav-games-btn',
+        mobileTarget: '#mobile-nav-games-btn',
         mood: 'excited',
         view: 'tests',
         prefer: 'bottom',
+        mobilePrefer: 'top',
         title: 'Lernspiele · Bio-Flug & Lab-Snake',
         text: 'Hier findest du alle Lernspiele an einem Ort – klicke einfach auf das Spielbild, um direkt loszulegen!',
       },
       {
         target: '#nav-donate-btn',
+        mobileTarget: '#mobile-nav-donate-btn',
         mood: 'excited',
         view: 'tests',
         prefer: 'bottom',
+        mobilePrefer: 'top',
         title: 'Mitschriften spenden',
         text: 'Lade bis zu 4 Fotos deiner Hefteinträge hoch – daraus entstehen neue Lernunterlagen für die Klasse.',
       },
       {
         target: '#nav-profile-btn',
+        mobileTarget: '#mobile-nav-profile-btn',
         mood: 'happy',
         view: 'profile',
         prefer: 'bottom',
+        mobilePrefer: 'top',
         title: 'Dein Avatar & Profil',
         text: 'Passe deinen Benutzernamen, dein Outfit, Haare, Augen und deinen Mund ganz nach deinem Geschmack an.',
       },
@@ -522,25 +530,31 @@ export function Dashboard() {
       base.push(
         {
           target: '#nav-upload-btn',
+          mobileTarget: '#mobile-nav-upload-btn',
           mood: 'excited',
           view: 'tests',
           prefer: 'bottom',
+          mobilePrefer: 'bottom',
           title: 'Admin: MP3 & Material-Upload',
           text: 'Lade hier MP3-Audios für Lerneinheiten hoch oder lege Dateien und Links für die Klasse ab.',
         },
         {
           target: '#nav-inbox-btn',
+          mobileTarget: '#mobile-nav-inbox-btn',
           mood: 'happy',
           view: 'tests',
           prefer: 'bottom',
+          mobilePrefer: 'bottom',
           title: 'Admin: Eingegangene Einsendungen',
           text: 'Hier prüfst du alle hochgeladenen Fotos deiner Klasse und markierst erledigte Spenden.',
         },
         {
           target: '#nav-users-btn',
+          mobileTarget: '#mobile-nav-users-btn',
           mood: 'excited',
           view: 'tests',
           prefer: 'bottom',
+          mobilePrefer: 'bottom',
           title: 'Admin: Accounts, Aktivität & Titel',
           text: 'Sieh alle Account-Aktivitäten live, prüfe Einsendungen pro Account, vergib Titel oder sprich Timeouts aus.',
         }
@@ -846,7 +860,7 @@ export function Dashboard() {
             </div>
           </div>
 
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <PWAInstallButton compact />
 
             <button
@@ -858,7 +872,7 @@ export function Dashboard() {
               }}
               aria-label="KI-Assistent öffnen"
               title="KI-Assistent öffnen"
-              className={`inline-flex items-center justify-center gap-1.5 min-w-[38px] min-h-[38px] sm:min-w-0 sm:min-h-0 px-2 sm:px-3 sm:py-1.5 rounded-full border text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-[38px] px-0 sm:px-3 sm:py-1.5 rounded-full border text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 assistantOpen
                   ? 'bg-[#0b2545] text-white border-[#0b2545]'
                   : 'border-teal-300 bg-teal-50/90 text-[#0b2545] hover:bg-teal-100/80'
@@ -878,7 +892,7 @@ export function Dashboard() {
               onClick={() => setAiNoticeOpen(true)}
               aria-label="Hinweis zu KI-Inhalten"
               title="Hinweis zu KI-Inhalten"
-              className="inline-flex items-center justify-center gap-1.5 min-w-[38px] min-h-[38px] sm:min-w-0 sm:min-h-0 px-2 sm:px-3 sm:py-1.5 rounded-full border border-amber-300 bg-amber-50/85 text-[#0b2545] text-xs font-bold hover:bg-amber-100/80 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-[38px] px-0 sm:px-3 sm:py-1.5 rounded-full border border-amber-300 bg-amber-50/85 text-[#0b2545] text-xs font-bold hover:bg-amber-100/80 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <Info className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-amber-700 shrink-0" />
               <span className="hidden sm:inline">Hinweis</span>
@@ -889,10 +903,10 @@ export function Dashboard() {
               id="mascot-nav-btn"
               onClick={() => setTourActive(true)}
               aria-label="Tutorial starten"
-              className="inline-flex items-center justify-center gap-1.5 min-w-[38px] min-h-[38px] sm:min-w-0 sm:min-h-0 px-2 sm:pl-1.5 sm:pr-3 sm:py-1 rounded-full border border-emerald-300 bg-emerald-50/80 text-[#0b2545] text-xs font-bold hover:bg-emerald-100/70 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-[38px] px-0 sm:pl-1.5 sm:pr-3 sm:py-1 rounded-full border border-emerald-300 bg-emerald-50/80 text-[#0b2545] text-xs font-bold hover:bg-emerald-100/70 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              <span className="w-6 h-6 rounded-full bg-white border border-emerald-200 flex items-center justify-center overflow-hidden shrink-0">
-                <MascotAvatar mood="happy" className="w-5 h-5" />
+              <span className="w-7 h-7 sm:w-6 sm:h-6 rounded-full bg-white border border-emerald-200 flex items-center justify-center overflow-hidden shrink-0">
+                <MascotAvatar mood="happy" className="w-6 h-6 sm:w-5 sm:h-5" />
               </span>
               <span className="hidden sm:inline">Tutorial</span>
             </button>
@@ -901,14 +915,15 @@ export function Dashboard() {
               type="button"
               id="nav-profile-pill"
               onClick={() => setActiveView('profile')}
-              className={`inline-flex items-center gap-1.5 sm:gap-2 min-h-[38px] sm:min-h-0 pl-1.5 pr-2 sm:pr-3 py-1 rounded-full border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              aria-label={`Profil öffnen (${profile.username})`}
+              className={`inline-flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-[38px] p-1 sm:pl-1.5 sm:pr-3 sm:py-1 rounded-full border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                 activeView === 'profile'
                   ? 'border-[#0b2545] bg-[#f4f7f6]'
                   : 'border-[#d8e6df] bg-white hover:border-[#0d9488]'
               }`}
             >
-              <AvatarCanvas avatar={profile} className="w-6 h-6 sm:w-7 sm:h-7" />
-              <span className="text-xs sm:text-sm font-bold text-[#0b2545] max-w-[54px] sm:max-w-[110px] truncate">
+              <AvatarCanvas avatar={profile} className="w-7 h-7" />
+              <span className="hidden sm:inline text-sm font-bold text-[#0b2545] max-w-[110px] truncate">
                 {profile.username}
               </span>
               {profile.titleText && (
@@ -926,7 +941,7 @@ export function Dashboard() {
               onClick={logout}
               aria-label={isEarlyAccess ? 'Zur Anmeldung' : 'Abmelden'}
               title={isEarlyAccess ? 'Zur Anmeldung' : 'Abmelden'}
-              className="inline-flex items-center justify-center gap-1.5 min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 px-2 sm:px-2.5 sm:py-2 rounded-xl border border-slate-200 text-slate-600 hover:text-red-600 hover:bg-red-50 hover:border-red-200 transition-colors cursor-pointer shrink-0 text-xs font-semibold"
+              className="inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-[38px] px-0 sm:px-2.5 sm:py-2 rounded-xl border border-slate-200 text-slate-600 hover:text-red-600 hover:bg-red-50 hover:border-red-200 transition-colors cursor-pointer shrink-0 text-xs font-semibold"
             >
               <LogOut className="w-4 h-4" />
               <span className="hidden md:inline">
@@ -937,79 +952,80 @@ export function Dashboard() {
         </div>
       </header>
 
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-22 md:py-7">
+      <main className="flex-1 w-full max-w-6xl mx-auto px-3.5 sm:px-6 pt-3.5 pb-24 md:py-7">
+        {/* Desktop & Tablet Primary Navigation */}
         <nav
           id="nav-tabs"
           aria-label="Bereiche der Lernplattform"
-          className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 mb-5 sm:mb-6"
+          className="hidden md:flex md:flex-wrap items-center gap-2 mb-6"
         >
           <button
             type="button"
             onClick={() => setActiveView('tests')}
-            className={`inline-flex items-center justify-center sm:justify-start gap-2 px-3 sm:px-4 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+            className={`inline-flex items-center justify-start gap-2 px-4 min-h-[44px] rounded-xl text-sm font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
               activeView === 'tests'
                 ? 'bg-[#0b2545] text-white border-[#0b2545] shadow-xs'
                 : 'bg-white text-slate-600 border-[#d8e6df] hover:text-[#0b2545] hover:border-[#0d9488]'
             }`}
           >
             <BookOpen className="w-4 h-4 shrink-0" />
-            <span className="truncate">Tests &amp; Material</span>
+            <span>Tests &amp; Material</span>
           </button>
 
           <button
             type="button"
             id="nav-chat-btn"
             onClick={() => setActiveView('chat')}
-            className={`inline-flex items-center justify-center sm:justify-start gap-2 px-3 sm:px-4 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+            className={`inline-flex items-center justify-start gap-2 px-4 min-h-[44px] rounded-xl text-sm font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
               activeView === 'chat'
                 ? 'bg-[#0b2545] text-white border-[#0b2545] shadow-xs'
                 : 'bg-white text-slate-600 border-[#d8e6df] hover:text-[#0b2545] hover:border-[#0d9488]'
             }`}
           >
             <MessageCircle className="w-4 h-4 shrink-0" />
-            <span className="truncate">Klassen-Chat</span>
+            <span>Klassen-Chat</span>
           </button>
 
           <button
             type="button"
             id="nav-games-btn"
             onClick={() => setActiveView('games')}
-            className={`inline-flex items-center justify-center sm:justify-start gap-2 px-3 sm:px-4 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+            className={`inline-flex items-center justify-start gap-2 px-4 min-h-[44px] rounded-xl text-sm font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
               activeView === 'games'
                 ? 'bg-[#0b2545] text-white border-[#0b2545] shadow-xs'
                 : 'bg-white text-slate-600 border-[#d8e6df] hover:text-[#0b2545] hover:border-[#0d9488]'
             }`}
           >
             <Gamepad2 className="w-4 h-4 shrink-0" />
-            <span className="truncate">Spiele</span>
+            <span>Spiele</span>
           </button>
 
           <button
             type="button"
             id="nav-donate-btn"
             onClick={() => setActiveView('donate')}
-            className={`inline-flex items-center justify-center sm:justify-start gap-2 px-3 sm:px-4 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+            className={`inline-flex items-center justify-start gap-2 px-4 min-h-[44px] rounded-xl text-sm font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
               activeView === 'donate'
                 ? 'bg-[#0b2545] text-white border-[#0b2545] shadow-xs'
                 : 'bg-white text-slate-600 border-[#d8e6df] hover:text-[#0b2545] hover:border-[#0d9488]'
             }`}
           >
             <Send className="w-4 h-4 shrink-0" />
-            <span className="truncate">Spenden</span>
+            <span>Spenden</span>
           </button>
 
           <button
             type="button"
             id="nav-profile-btn"
             onClick={() => setActiveView('profile')}
-            className={`inline-flex items-center justify-center sm:justify-start gap-2 px-3 sm:px-4 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+            className={`inline-flex items-center justify-start gap-2 px-4 min-h-[44px] rounded-xl text-sm font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
               activeView === 'profile'
                 ? 'bg-[#0b2545] text-white border-[#0b2545] shadow-xs'
                 : 'bg-white text-slate-600 border-[#d8e6df] hover:text-[#0b2545] hover:border-[#0d9488]'
             }`}
           >
             <UserCheck className="w-4 h-4 shrink-0" />
-            <span className="truncate">Mein Profil</span>
+            <span>Mein Profil</span>
           </button>
 
           {isAdmin && (
@@ -1021,46 +1037,99 @@ export function Dashboard() {
                   setInboxSenderFilter(null);
                   setActiveView('inbox');
                 }}
-                className={`inline-flex items-center justify-center sm:justify-start gap-2 px-3 sm:px-4 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+                className={`inline-flex items-center justify-start gap-2 px-4 min-h-[44px] rounded-xl text-sm font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                   activeView === 'inbox'
                     ? 'bg-[#0d9488] text-white border-[#0d9488] shadow-xs'
                     : 'bg-emerald-50/80 text-[#0b2545] border-emerald-300 hover:bg-emerald-100/70'
                 }`}
               >
                 <Inbox className="w-4 h-4 shrink-0" />
-                <span className="truncate">Eingang ({donations.length})</span>
+                <span>Eingang ({donations.length})</span>
               </button>
 
               <button
                 type="button"
                 id="nav-upload-btn"
                 onClick={() => setActiveView('upload')}
-                className={`inline-flex items-center justify-center sm:justify-start gap-2 px-3 sm:px-4 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+                className={`inline-flex items-center justify-start gap-2 px-4 min-h-[44px] rounded-xl text-sm font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                   activeView === 'upload'
                     ? 'bg-[#0d9488] text-white border-[#0d9488] shadow-xs'
                     : 'bg-emerald-50/80 text-[#0b2545] border-emerald-300 hover:bg-emerald-100/70'
                 }`}
               >
                 <Upload className="w-4 h-4 shrink-0" />
-                <span className="truncate">MP3 &amp; Upload</span>
+                <span>MP3 &amp; Upload</span>
               </button>
 
               <button
                 type="button"
                 id="nav-users-btn"
                 onClick={() => setActiveView('users')}
-                className={`inline-flex items-center justify-center sm:justify-start gap-2 px-3 sm:px-4 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+                className={`inline-flex items-center justify-start gap-2 px-4 min-h-[44px] rounded-xl text-sm font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                   activeView === 'users'
                     ? 'bg-[#0d9488] text-white border-[#0d9488] shadow-xs'
                     : 'bg-emerald-50/80 text-[#0b2545] border-emerald-300 hover:bg-emerald-100/70'
                 }`}
               >
                 <Users className="w-4 h-4 shrink-0" />
-                <span className="truncate">Accounts &amp; Log</span>
+                <span>Accounts &amp; Log</span>
               </button>
             </>
           )}
         </nav>
+
+        {/* Mobile Compact Admin Quick-Bar (Admin / Teacher only; student nav lives cleanly in bottom thumb bar) */}
+        {isAdmin && (
+          <nav
+            aria-label="Admin Schnellzugriff Mobil"
+            className="md:hidden grid grid-cols-3 gap-2 mb-4"
+          >
+            <button
+              type="button"
+              id="mobile-nav-inbox-btn"
+              onClick={() => {
+                setInboxSenderFilter(null);
+                setActiveView('inbox');
+              }}
+              className={`inline-flex items-center justify-center gap-1.5 px-2 min-h-[44px] rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap ${
+                activeView === 'inbox'
+                  ? 'bg-[#0d9488] text-white border-[#0d9488] shadow-xs'
+                  : 'bg-emerald-50/85 text-[#0b2545] border-emerald-300'
+              }`}
+            >
+              <Inbox className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">Eingang ({donations.length})</span>
+            </button>
+
+            <button
+              type="button"
+              id="mobile-nav-upload-btn"
+              onClick={() => setActiveView('upload')}
+              className={`inline-flex items-center justify-center gap-1.5 px-2 min-h-[44px] rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap ${
+                activeView === 'upload'
+                  ? 'bg-[#0d9488] text-white border-[#0d9488] shadow-xs'
+                  : 'bg-emerald-50/85 text-[#0b2545] border-emerald-300'
+              }`}
+            >
+              <Upload className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">Upload</span>
+            </button>
+
+            <button
+              type="button"
+              id="mobile-nav-users-btn"
+              onClick={() => setActiveView('users')}
+              className={`inline-flex items-center justify-center gap-1.5 px-2 min-h-[44px] rounded-xl text-xs font-bold border transition-colors cursor-pointer whitespace-nowrap ${
+                activeView === 'users'
+                  ? 'bg-[#0d9488] text-white border-[#0d9488] shadow-xs'
+                  : 'bg-emerald-50/85 text-[#0b2545] border-emerald-300'
+              }`}
+            >
+              <Users className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">Accounts</span>
+            </button>
+          </nav>
+        )}
 
         {teacherGoogleWarning && (
           <div
@@ -1418,15 +1487,13 @@ export function Dashboard() {
 
       <nav
         aria-label="Mobile Schnellnavigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-30 h-15 bg-white/95 backdrop-blur-md border-t border-[#d8e6df] shadow-[0_-4px_16px_rgba(11,37,69,0.06)]"
+        data-fixed-mobile-nav="true"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#d8e6df] shadow-[0_-4px_16px_rgba(11,37,69,0.06)] pb-[env(safe-area-inset-bottom,0px)]"
       >
-        <div
-          className={`grid h-full items-center ${
-            isAdmin ? 'grid-cols-6' : 'grid-cols-5'
-          }`}
-        >
+        <div className="grid grid-cols-5 h-15 items-center">
           <button
             type="button"
+            id="mobile-nav-tests-btn"
             onClick={() => setActiveView('tests')}
             className={`h-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold cursor-pointer ${
               activeView === 'tests' ? 'text-[#0b2545]' : 'text-slate-500'
@@ -1438,6 +1505,7 @@ export function Dashboard() {
 
           <button
             type="button"
+            id="mobile-nav-chat-btn"
             onClick={() => setActiveView('chat')}
             className={`h-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold cursor-pointer ${
               activeView === 'chat' ? 'text-[#0d9488]' : 'text-slate-500'
@@ -1461,6 +1529,7 @@ export function Dashboard() {
 
           <button
             type="button"
+            id="mobile-nav-donate-btn"
             onClick={() => setActiveView('donate')}
             className={`h-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold cursor-pointer ${
               activeView === 'donate' ? 'text-[#0b2545]' : 'text-slate-500'
@@ -1470,52 +1539,17 @@ export function Dashboard() {
             <span>Spenden</span>
           </button>
 
-          {isAdmin ? (
-            <>
-              <button
-                type="button"
-                onClick={() => {
-                  setInboxSenderFilter(null);
-                  setActiveView('inbox');
-                }}
-                className={`relative h-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold cursor-pointer ${
-                  activeView === 'inbox' ? 'text-[#0d9488]' : 'text-slate-600'
-                }`}
-              >
-                <div className="relative">
-                  <Inbox className="w-5 h-5" />
-                  {donations.length > 0 && (
-                    <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-md bg-[#0d9488] text-white text-[9px] font-extrabold flex items-center justify-center tabular-nums">
-                      {donations.length}
-                    </span>
-                  )}
-                </div>
-                <span>Eingang</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveView('users')}
-                className={`h-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold cursor-pointer ${
-                  activeView === 'users' ? 'text-[#0d9488]' : 'text-slate-600'
-                }`}
-              >
-                <Users className="w-5 h-5" />
-                <span>Accounts</span>
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setActiveView('profile')}
-              className={`h-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold cursor-pointer ${
-                activeView === 'profile' ? 'text-[#0b2545]' : 'text-slate-500'
-              }`}
-            >
-              <UserCheck className="w-5 h-5" />
-              <span>Profil</span>
-            </button>
-          )}
+          <button
+            type="button"
+            id="mobile-nav-profile-btn"
+            onClick={() => setActiveView('profile')}
+            className={`h-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold cursor-pointer ${
+              activeView === 'profile' ? 'text-[#0b2545]' : 'text-slate-500'
+            }`}
+          >
+            <UserCheck className="w-5 h-5" />
+            <span>Profil</span>
+          </button>
         </div>
       </nav>
 
@@ -1561,7 +1595,7 @@ export function Dashboard() {
             type="button"
             onClick={() => setLightboxSrc(null)}
             aria-label="Bildvorschau schließen"
-            className="fixed top-4 right-4 w-10 h-10 rounded-full bg-white text-[#0b2545] flex items-center justify-center shadow-lg cursor-pointer hover:bg-slate-100"
+            className="fixed top-4 right-4 w-11 h-11 rounded-full bg-white text-[#0b2545] flex items-center justify-center shadow-lg cursor-pointer hover:bg-slate-100"
           >
             <X className="w-5 h-5" />
           </button>
