@@ -61,7 +61,7 @@ export type MascotMood =
   | 'excited'
   | 'shy';
 
-export type MainView = 'tests' | 'chat' | 'donate' | 'profile' | 'inbox' | 'users' | 'upload';
+export type MainView = 'tests' | 'chat' | 'games' | 'donate' | 'profile' | 'inbox' | 'users' | 'upload';
 
 export interface AvatarConfig {
   avatarMode: AvatarMode;

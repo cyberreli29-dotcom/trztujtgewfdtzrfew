@@ -22,9 +22,11 @@ import {
   directionToRotationRad,
   enqueueSnakeDirection,
   getSnakeTickIntervalMs,
+  resolveCountdownDigit,
   resolveSegmentPose,
   shouldOpenMouthTowardFood,
   SNAKE_DEFAULT_CONFIG,
+  SNAKE_QUIZ_COUNTDOWN_TOTAL_SEC,
   stepSnakeTick,
   type GridPoint,
   type SnakeDirection,
@@ -191,11 +193,16 @@ export function SnakeGameModal({
   const [quizCorrectCount, setQuizCorrectCount] = useState(0);
   const [activeQuestion, setActiveQuestion] = useState<GameQuestion | null>(null);
   const [selectedAnswerIdx, setSelectedAnswerIdx] = useState<number | null>(null);
-  const [resumeGraceSec, setResumeGraceSec] = useState(0);
+  const [countdownDigit, setCountdownDigit] = useState<3 | 2 | 1 | null>(null);
   const [cleanPreviewUrls, setCleanPreviewUrls] = useState<{
     head: string;
     headImpact: string;
     flask: string;
+    countdown: {
+      1: string;
+      2: string;
+      3: string;
+    };
   } | null>(null);
   const [hudGridMeta, setHudGridMeta] = useState<{
     head: string;
@@ -226,6 +233,7 @@ export function SnakeGameModal({
   const hitstopTimerRef = useRef(0);
   const traumaRef = useRef(0);
   const graceTimerRef = useRef(0);
+  const prevCountdownDigitRef = useRef<3 | 2 | 1 | null>(null);
   const particlesRef = useRef<PooledBubbleParticle[]>(createBubblePool());
   const particleCursorRef = useRef(0);
   const ringsRef = useRef<EatShockwaveRing[]>(createRingPool());
@@ -367,6 +375,7 @@ export function SnakeGameModal({
     hitstopTimerRef.current = 0;
     traumaRef.current = 0;
     graceTimerRef.current = 0;
+    prevCountdownDigitRef.current = null;
     for (const p of particlesRef.current) p.active = false;
     for (const r of ringsRef.current) r.active = false;
     for (const pop of popupsRef.current) pop.active = false;
@@ -377,7 +386,7 @@ export function SnakeGameModal({
     setQuizCorrectCount(0);
     setActiveQuestion(null);
     setSelectedAnswerIdx(null);
-    setResumeGraceSec(0);
+    setCountdownDigit(null);
     setHudGridMeta({
       head: `${fresh.segments[0].x},${fresh.segments[0].y}`,
       food: `${fresh.food.x},${fresh.food.y}`,
@@ -401,6 +410,7 @@ export function SnakeGameModal({
           head: loaded.headClosed.canvas.toDataURL('image/png'),
           headImpact: loaded.headImpact.canvas.toDataURL('image/png'),
           flask: loaded.flask.canvas.toDataURL('image/png'),
+          countdown: loaded.countdownUrls,
         });
       } catch {
         // ignore dataURL security edge cases
@@ -457,11 +467,17 @@ export function SnakeGameModal({
 
   const handleContinueAfterQuiz = useCallback(() => {
     if (selectedAnswerIdx === null) return;
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
     setActiveQuestion(null);
     setSelectedAnswerIdx(null);
-    graceTimerRef.current = 0.65;
+    simRef.current = { ...simRef.current, turnQueue: [] };
+    graceTimerRef.current = SNAKE_QUIZ_COUNTDOWN_TOTAL_SEC;
     tickAccumMsRef.current = 0;
-    setResumeGraceSec(1);
+    prevCountdownDigitRef.current = 3;
+    setCountdownDigit(3);
+    gameAudio.playSnakeCountdown(3);
     setScreenState('PLAYING');
     screenRef.current = 'PLAYING';
   }, [selectedAnswerIdx]);
@@ -1069,8 +1085,15 @@ export function SnakeGameModal({
         } else if (screenRef.current === 'PLAYING') {
           if (graceTimerRef.current > 0) {
             graceTimerRef.current = Math.max(0, graceTimerRef.current - dt);
-            if (graceTimerRef.current === 0) {
-              setResumeGraceSec(0);
+            const nextDigit = resolveCountdownDigit(graceTimerRef.current);
+            if (nextDigit !== prevCountdownDigitRef.current) {
+              prevCountdownDigitRef.current = nextDigit;
+              setCountdownDigit(nextDigit);
+              if (nextDigit !== null) {
+                gameAudio.playSnakeCountdown(nextDigit);
+              } else {
+                gameAudio.playSnakeCountdown('go');
+              }
             }
           } else {
             tickAccumMsRef.current += dt * 1000;
@@ -1390,9 +1413,23 @@ export function SnakeGameModal({
       {/* Center Playfield Stage */}
       <div
         ref={stageRef}
-        className="relative flex-1 flex items-center justify-center p-2.5 sm:p-4 overflow-hidden bg-gradient-to-b from-[#0b2545] via-[#0d2d4a] to-[#081b33]"
+        className="relative flex-1 flex items-center justify-center p-2.5 sm:p-4 overflow-hidden bg-[#06182c]"
       >
-        <div className="relative rounded-2xl p-1.5 bg-[#07182d] border-2 border-emerald-400/35 shadow-2xl">
+        {/* Non-stretched Jungle & DNA Bio-Lab Backdrop strictly behind the chessboard */}
+        <div
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+          aria-hidden="true"
+        >
+          <img
+            src={SNAKE_ART_ASSETS.jungleBg}
+            alt=""
+            data-testid="snake-jungle-bg"
+            className="w-full h-full object-cover object-center select-none"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#06182c]/40 via-[#06182c]/18 to-[#06182c]/50" />
+        </div>
+
+        <div className="relative z-10 rounded-2xl p-1.5 bg-[#07182d]/92 border-2 border-emerald-300/60 shadow-[0_18px_50px_rgba(4,16,32,0.75)]">
           <canvas
             ref={canvasRef}
             data-testid="snake-canvas"
@@ -1401,17 +1438,33 @@ export function SnakeGameModal({
             className="block rounded-xl touch-none"
           />
 
-          {/* Subtle Resume Countdown after answering Quiz */}
-          {screenState === 'PLAYING' && resumeGraceSec > 0 && (
-            <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-lg bg-[#0b2545]/90 border border-emerald-400/50 text-emerald-200 text-xs font-bold">
-              Weiter geht&apos;s!
+          {/* Snappy Bio-Style 3 -> 2 -> 1 Resume Countdown after answering Quiz */}
+          {screenState === 'PLAYING' && countdownDigit !== null && (
+            <div
+              key={`snake-cd-${countdownDigit}`}
+              data-testid="snake-resume-countdown"
+              data-countdown-digit={countdownDigit}
+              className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#06182c]/28 rounded-2xl"
+            >
+              <img
+                src={
+                  cleanPreviewUrls?.countdown?.[countdownDigit] ||
+                  (countdownDigit === 3
+                    ? SNAKE_ART_ASSETS.count3
+                    : countdownDigit === 2
+                    ? SNAKE_ART_ASSETS.count2
+                    : SNAKE_ART_ASSETS.count1)
+                }
+                alt={`Weiter in ${countdownDigit}`}
+                className="w-32 h-32 sm:w-44 sm:h-44 object-contain drop-shadow-[0_12px_24px_rgba(6,24,44,0.55)] animate-snake-count-pop select-none"
+              />
             </div>
           )}
         </div>
 
         {/* Loading Overlay */}
         {screenState === 'LOADING' && (
-          <div className="absolute inset-0 bg-[#0b2545]/95 flex flex-col items-center justify-center gap-3 text-white">
+          <div className="absolute inset-0 z-20 bg-[#0b2545]/95 flex flex-col items-center justify-center gap-3 text-white">
             <div className="w-16 h-16 rounded-2xl bg-white/10 flex items-center justify-center animate-pulse">
               <FlaskConical className="w-8 h-8 text-purple-300" />
             </div>
@@ -1423,14 +1476,13 @@ export function SnakeGameModal({
 
         {/* Title Screen Overlay with user's bespoke Bio-Snake Start Banners */}
         {screenState === 'READY' && (
-          <div className="absolute inset-0 bg-[#081b33]/92 flex items-center justify-center p-4 sm:p-6">
+          <div className="absolute inset-0 z-20 bg-[#081b33]/92 flex items-center justify-center p-4 sm:p-6">
             <div className="w-full max-w-2xl rounded-3xl bg-white border border-[#d8e6df] overflow-hidden shadow-2xl text-center">
-              <div
+              <button
+                type="button"
                 onClick={resetAndStartGame}
-                role="button"
-                tabIndex={-1}
                 aria-label="Bio-Snake starten"
-                className="cursor-pointer bg-[#d5f5eb]"
+                className="block w-full cursor-pointer bg-[#d5f5eb] focus:outline-none"
               >
                 <img
                   src={SNAKE_ART_ASSETS.bannerWide}
@@ -1442,7 +1494,7 @@ export function SnakeGameModal({
                   alt="Bio-Snake Spiel starten Banner"
                   className="block sm:hidden w-full aspect-square max-h-[52vh] object-cover"
                 />
-              </div>
+              </button>
 
               <div className="p-4 sm:p-6 space-y-3.5 bg-white">
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-xl mx-auto">
@@ -1470,7 +1522,7 @@ export function SnakeGameModal({
 
         {/* Pause Modal */}
         {screenState === 'PAUSED' && (
-          <div className="absolute inset-0 bg-[#081b33]/80 flex items-center justify-center p-5">
+          <div className="absolute inset-0 z-20 bg-[#081b33]/80 flex items-center justify-center p-5">
             <div className="w-full max-w-sm rounded-3xl bg-white border border-[#d8e6df] p-6 shadow-2xl text-center space-y-4">
               <h2 className="font-display text-2xl font-extrabold text-[#0b2545]">
                 Spiel pausiert
@@ -1511,7 +1563,7 @@ export function SnakeGameModal({
 
         {/* 5-Erlenmeyer Quiz Checkpoint Modal */}
         {screenState === 'QUIZ_GATE' && activeQuestion && (
-          <div className="absolute inset-0 bg-[#081b33]/88 flex items-center justify-center p-4 sm:p-6">
+          <div className="absolute inset-0 z-20 bg-[#081b33]/88 flex items-center justify-center p-4 sm:p-6">
             <div
               id="snake-quiz-modal"
               className="w-full max-w-xl rounded-3xl bg-white border border-emerald-300 p-5 sm:p-7 shadow-2xl space-y-4"
@@ -1597,7 +1649,7 @@ export function SnakeGameModal({
 
         {/* Game Over Modal showcasing the flattened K.O. snake expression */}
         {screenState === 'GAME_OVER' && (
-          <div className="absolute inset-0 bg-[#081b33]/88 flex items-center justify-center p-5">
+          <div className="absolute inset-0 z-20 bg-[#081b33]/88 flex items-center justify-center p-5">
             <div className="w-full max-w-md rounded-3xl bg-white border border-[#d8e6df] p-6 sm:p-7 shadow-2xl text-center space-y-5">
               <div>
                 <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-amber-50 border border-amber-200 p-1.5 mb-2 overflow-hidden">

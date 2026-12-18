@@ -9,9 +9,7 @@ import {
   Eye,
   FileText,
   Film,
-  FlaskConical,
   FolderUp,
-  Gamepad2,
   GraduationCap,
   Headphones,
   Image as ImageIcon,
@@ -28,13 +26,11 @@ import {
   ShieldCheck,
   StickyNote,
   Trash2,
-  Trophy,
   Upload,
   Users,
 } from 'lucide-react';
 import { SUBJECTS, SUBJECT_MAP } from '../constants/subjects';
 import { GAME_ART_ASSETS } from '../game/gameTypes';
-import { SNAKE_ART_ASSETS } from '../game/snakeSprites';
 import type {
   StudentNoteDoc,
   SubjectId,
@@ -77,7 +73,6 @@ interface TestsViewProps {
   sharedMaterials?: AdminMaterialItem[];
   onSelectTest: (test: TestItem, initialStep?: StudioStepId) => void;
   onLaunchGame: (unitId?: string, openLeaderboard?: boolean) => void;
-  onLaunchSnake?: () => void;
 }
 
 const TEACHER_DROP_ACCEPT =
@@ -209,7 +204,6 @@ export function TestsView({
   sharedMaterials = [],
   onSelectTest,
   onLaunchGame,
-  onLaunchSnake,
 }: TestsViewProps) {
   const highlightedSubjectIds = useMemo(
     () => getHighlightedSubjectIds(ownedTeacherSubjects),
@@ -299,11 +293,6 @@ export function TestsView({
   const subjectClassNotes = useMemo(
     () => (canViewClassNotes ? filterNotesBySubject(classNotes, selectedSubject) : []),
     [canViewClassNotes, classNotes, selectedSubject]
-  );
-
-  const playableUnits = useMemo(
-    () => tests.filter((t) => Boolean(t.unit && t.unit.practiceTests.length > 0)),
-    [tests]
   );
 
   const { subjectItems: subjectMaterials, generalItems: generalMaterials } = useMemo(
@@ -800,151 +789,6 @@ export function TestsView({
           )}
         </div>
       ) : null}
-
-      {/* 3BT1 Bio-Flug Lernspiel Launcher Card (wide banner on desktop, square icon on mobile) */}
-      <div
-        id="biofly-game-launcher"
-        className="bg-white rounded-3xl border border-[#d8e6df] shadow-sm overflow-hidden"
-      >
-        <button
-          type="button"
-          onClick={() => onLaunchGame('all')}
-          aria-label="3BT1 Bio-Flug Lernspiel öffnen"
-          className="relative block w-full bg-gradient-to-r from-[#00b5fb] to-[#00d2be] overflow-hidden group cursor-pointer text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-[#0d9488]/40"
-        >
-          {/* Wide Banner Icon for Tablet/Desktop (4:1 full edge-to-edge) */}
-          <img
-            src={GAME_ART_ASSETS.iconBannerWide}
-            alt="3BT1 Bio-Flug Lernspiel Banner"
-            className="hidden sm:block w-full max-h-[280px] object-cover object-center group-hover:scale-[1.015] transition-transform duration-300"
-          />
-          {/* Square Icon for Mobile Portrait */}
-          <img
-            src={GAME_ART_ASSETS.iconSquare}
-            alt="3BT1 Bio-Flug Lernspiel Icon"
-            className="block sm:hidden w-full max-h-[300px] object-contain mx-auto group-hover:scale-[1.02] transition-transform duration-300"
-          />
-          <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0b2545]/75 via-[#0b2545]/25 to-transparent" />
-          <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2 text-white">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0b2545]/85 text-emerald-300 text-xs font-bold">
-              <Gamepad2 className="w-3.5 h-3.5" />
-              Interaktives Lernspiel
-            </span>
-            <span className="text-xs font-bold bg-[#0d9488] px-3 py-1 rounded-lg shadow">
-              Jetzt spielen
-            </span>
-          </div>
-        </button>
-
-        <div className="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex items-start gap-3.5">
-            <img
-              src={GAME_ART_ASSETS.iconSquare}
-              alt="Bio-Flug App-Icon"
-              className="hidden sm:block w-14 h-14 rounded-2xl object-cover border border-[#d8e6df] shadow-xs shrink-0"
-            />
-            <div>
-              <h3 className="font-display text-xl sm:text-2xl font-bold text-[#0b2545] leading-tight">
-                3BT1 Bio-Flug · Schirmflug-Quiz
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed max-w-2xl">
-                Schwebe mit dem 3BT1-Maskottchen durch Vögel, Viren &amp; Gaswolken und
-                löse an jedem Wissens-Strang eine Prüfungsfrage der gewählten Untereinheit.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 lg:max-w-[56%] lg:justify-end">
-            {playableUnits.map((u) => (
-              <button
-                key={`game-unit-${u.id}`}
-                type="button"
-                onClick={() => onLaunchGame(u.id)}
-                className="inline-flex items-center gap-1.5 px-3 min-h-[40px] rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-[#0d9488] text-xs font-bold text-[#0b2545] cursor-pointer transition-colors"
-              >
-                <Gamepad2 className="w-3.5 h-3.5 text-[#0d9488]" />
-                <span>
-                  {u.id === 'anatomie-knochen-1'
-                    ? 'Knochen spielen'
-                    : u.id === 'anatomie-bindegewebe-2'
-                    ? 'Bindegewebe spielen'
-                    : u.id === 'anatomie-gefaesssystem-3'
-                    ? 'Gefäßsystem spielen'
-                    : u.id === 'anatomie-herz-4'
-                    ? 'Herz spielen'
-                    : u.id === 'physik-schwingungen-1'
-                    ? 'Physik spielen'
-                    : u.id === 'mathe-trigonometrie-1'
-                    ? 'Trigonometrie spielen'
-                    : u.title}
-                </span>
-              </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => onLaunchGame('all', true)}
-              className="inline-flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs sm:text-sm font-bold cursor-pointer transition-colors"
-            >
-              <Trophy className="w-4 h-4 text-amber-600" />
-              <span>Bestenliste</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onLaunchGame('all')}
-              className="inline-flex items-center gap-2 px-4 min-h-[44px] rounded-xl bg-[#0d9488] hover:bg-[#0f766e] text-white text-xs sm:text-sm font-bold cursor-pointer transition-colors"
-            >
-              <Gamepad2 className="w-4 h-4" />
-              <span>Spiel öffnen</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* 3BT1 Lab-Snake Lernspiel Launcher Card */}
-      {onLaunchSnake && (
-        <div
-          id="snake-game-launcher"
-          className="bg-white rounded-3xl border border-[#d8e6df] shadow-sm p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-        >
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2 shrink-0">
-              <div className="w-24 h-14 rounded-2xl overflow-hidden border border-emerald-200 bg-emerald-50 shadow-xs flex items-center justify-center">
-                <img
-                  src={SNAKE_ART_ASSETS.bannerAlt}
-                  alt="3BT1 Lab-Snake Banner"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-              <div className="w-14 h-14 rounded-2xl overflow-hidden border border-purple-200 bg-purple-50 p-1 shadow-xs flex items-center justify-center">
-                <img
-                  src={SNAKE_ART_ASSETS.flask}
-                  alt="Erlenmeyer-Kolben"
-                  className="w-full h-full object-contain scale-[1.35]"
-                />
-              </div>
-            </div>
-            <div>
-              <h3 className="font-display text-lg sm:text-xl font-bold text-[#0b2545] leading-tight">
-                3BT1 Lab-Snake · Erlenmeyer-Quiz
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed max-w-2xl">
-                Steuere die Schlange mit <strong>W / A / S / D</strong>, schnapp dir die leuchtenden
-                Erlenmeyer-Kolben und löse alle 5 Kolben eine Überraschungsfrage.
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            id="launch-snake-btn"
-            onClick={onLaunchSnake}
-            className="inline-flex items-center justify-center gap-2 px-5 min-h-[44px] rounded-xl bg-[#0b2545] hover:bg-[#133868] text-white text-xs sm:text-sm font-bold cursor-pointer transition-colors shrink-0"
-          >
-            <FlaskConical className="w-4 h-4 text-purple-300" />
-            <span>Snake spielen</span>
-          </button>
-        </div>
-      )}
 
       {/* Fach-Workspace Header + Mitschrift schreiben (in jedem Fach verfügbar) */}
       <section

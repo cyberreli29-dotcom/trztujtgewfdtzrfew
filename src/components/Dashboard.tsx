@@ -4,6 +4,7 @@ import {
   Check,
   CheckCircle2,
   Copy,
+  Gamepad2,
   Inbox,
   Info,
   LogOut,
@@ -61,6 +62,7 @@ import { AvatarCanvas } from './AvatarCanvas';
 import { BrandLogo } from './BrandLogo';
 import { ChatView } from './ChatView';
 import { DonateView } from './DonateView';
+import { GamesView } from './GamesView';
 import { InboxView } from './InboxView';
 import { MascotAvatar } from './MascotAvatar';
 import { OfflineIndicator, PWAInstallButton } from './PWAInstallButton';
@@ -212,7 +214,7 @@ export function Dashboard() {
   }, []);
 
   const loadTests = useCallback(async () => {
-    if (!user) {
+    if (!user || !user.emailVerified) {
       setTests(CURATED_TESTS);
       setTestsLoading(false);
       return;
@@ -238,7 +240,7 @@ export function Dashboard() {
   }, [user]);
 
   const loadDonations = useCallback(async () => {
-    if (!user) {
+    if (!user || !user.emailVerified) {
       setDonations([]);
       setDonationsLoading(false);
       return;
@@ -282,7 +284,7 @@ export function Dashboard() {
     const localList = readLocalNotesList();
     setNotesLoading(true);
     try {
-      if (!user) {
+      if (!user || !user.emailVerified) {
         setOwnNotes(localList);
         setClassNotes([]);
         return;
@@ -489,6 +491,14 @@ export function Dashboard() {
         prefer: 'bottom',
         title: 'Klassen-Chat in Echtzeit',
         text: 'Im Klassen-Chat schreiben alle angemeldeten Mitschülerinnen, Mitschüler und Admins live miteinander.',
+      },
+      {
+        target: '#nav-games-btn',
+        mood: 'excited',
+        view: 'tests',
+        prefer: 'bottom',
+        title: 'Lernspiele · Bio-Flug & Lab-Snake',
+        text: 'Hier findest du alle Lernspiele an einem Ort – klicke einfach auf das Spielbild, um direkt loszulegen!',
       },
       {
         target: '#nav-donate-btn',
@@ -962,6 +972,20 @@ export function Dashboard() {
 
           <button
             type="button"
+            id="nav-games-btn"
+            onClick={() => setActiveView('games')}
+            className={`inline-flex items-center justify-center sm:justify-start gap-2 px-3 sm:px-4 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+              activeView === 'games'
+                ? 'bg-[#0b2545] text-white border-[#0b2545] shadow-xs'
+                : 'bg-white text-slate-600 border-[#d8e6df] hover:text-[#0b2545] hover:border-[#0d9488]'
+            }`}
+          >
+            <Gamepad2 className="w-4 h-4 shrink-0" />
+            <span className="truncate">Spiele</span>
+          </button>
+
+          <button
+            type="button"
             id="nav-donate-btn"
             onClick={() => setActiveView('donate')}
             className={`inline-flex items-center justify-center sm:justify-start gap-2 px-3 sm:px-4 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
@@ -1145,10 +1169,6 @@ export function Dashboard() {
             sharedMaterials={publicMaterials}
             onSelectTest={handleSelectTest}
             onLaunchGame={handleLaunchGame}
-            onLaunchSnake={() => {
-              setSnakeAutoStart(false);
-              setSnakeOpen(true);
-            }}
           />
         )}
 
@@ -1159,6 +1179,17 @@ export function Dashboard() {
             isAdmin={hasCloudAdminAccess}
             isEarlyAccess={isEarlyAccess}
             onRequestLogin={logout}
+          />
+        )}
+
+        {activeView === 'games' && (
+          <GamesView
+            tests={tests}
+            onLaunchGame={handleLaunchGame}
+            onLaunchSnake={(autoStart = true) => {
+              setSnakeAutoStart(autoStart);
+              setSnakeOpen(true);
+            }}
           />
         )}
 
@@ -1391,7 +1422,7 @@ export function Dashboard() {
       >
         <div
           className={`grid h-full items-center ${
-            isAdmin ? 'grid-cols-5' : 'grid-cols-4'
+            isAdmin ? 'grid-cols-6' : 'grid-cols-5'
           }`}
         >
           <button
@@ -1414,6 +1445,18 @@ export function Dashboard() {
           >
             <MessageCircle className="w-5 h-5" />
             <span>Chat</span>
+          </button>
+
+          <button
+            type="button"
+            id="mobile-nav-games-btn"
+            onClick={() => setActiveView('games')}
+            className={`h-full flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold cursor-pointer ${
+              activeView === 'games' ? 'text-[#0d9488]' : 'text-slate-500'
+            }`}
+          >
+            <Gamepad2 className="w-5 h-5" />
+            <span>Spiele</span>
           </button>
 
           <button

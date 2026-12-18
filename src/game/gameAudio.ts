@@ -246,6 +246,37 @@ class BioFlyAudioEngine {
       // ignore
     }
   }
+
+  public playSnakeCountdown(step: 3 | 2 | 1 | 'go') {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const freq =
+        step === 3
+          ? 523.25
+          : step === 2
+          ? 659.25
+          : step === 1
+          ? 783.99
+          : 1046.5;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      if (step === 'go') {
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.25, now + 0.12);
+      }
+      gain.gain.setValueAtTime(step === 'go' ? 0.095 : 0.07, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + (step === 'go' ? 0.18 : 0.12));
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + (step === 'go' ? 0.2 : 0.13));
+    } catch {
+      // ignore
+    }
+  }
 }
 
 export const gameAudio = new BioFlyAudioEngine();

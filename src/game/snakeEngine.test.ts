@@ -4,9 +4,12 @@ import {
   computeTailMotionPose,
   createInitialSnakeState,
   enqueueSnakeDirection,
+  resolveCountdownDigit,
   resolveSegmentPose,
   shouldOpenMouthTowardFood,
   SNAKE_DEFAULT_CONFIG,
+  SNAKE_QUIZ_COUNTDOWN_STEP_SEC,
+  SNAKE_QUIZ_COUNTDOWN_TOTAL_SEC,
   stepSnakeTick,
   type GridPoint,
   type SnakeDirection,
@@ -176,3 +179,16 @@ test('computeTailMotionPose sweeps cleanly along quarter-circle corner arcs and 
   assert.ok(Math.abs(straightMid.centerX - 4.0) < 1e-6);
   assert.ok(Math.abs(straightMid.centerY - 5.5) < 1e-6);
 });
+
+test('resolveCountdownDigit steps snappily from 3 -> 2 -> 1 -> null', () => {
+  const step = SNAKE_QUIZ_COUNTDOWN_STEP_SEC;
+  assert.equal(resolveCountdownDigit(SNAKE_QUIZ_COUNTDOWN_TOTAL_SEC), 3);
+  assert.equal(resolveCountdownDigit(step * 2 + 0.01), 3);
+  assert.equal(resolveCountdownDigit(step * 2), 2);
+  assert.equal(resolveCountdownDigit(step + 0.01), 2);
+  assert.equal(resolveCountdownDigit(step), 1);
+  assert.equal(resolveCountdownDigit(0.01), 1);
+  assert.equal(resolveCountdownDigit(0), null);
+  assert.equal(resolveCountdownDigit(-0.2), null);
+});
+

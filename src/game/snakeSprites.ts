@@ -17,6 +17,11 @@ export interface LoadedSnakeSprites {
   tail: SnakeSpriteAsset;
   flask: SnakeSpriteAsset;
   boardGrid: HTMLCanvasElement | null;
+  countdownUrls: {
+    1: string;
+    2: string;
+    3: string;
+  };
 }
 
 export const SNAKE_ART_ASSETS = {
@@ -30,6 +35,10 @@ export const SNAKE_ART_ASSETS = {
   bannerWide: '/assets/aistudio/Schlange_und_Futter_Spiel_Starten_f4e2740c_9145c0d7.jpg',
   bannerSquare: '/assets/aistudio/Schlange_und_Futter_Spiel_erstellen_ef0d4166_dc1ebbb5.jpg',
   bannerAlt: '/assets/aistudio/Create_game_start_banner_75c6d28c_5795e061.jpg',
+  count1: '/assets/aistudio/Create_bio_style_number_one_da3f7f0c_a9236b60.jpg',
+  count2: '/assets/aistudio/mach_jetzt_die_2_f3248c2b_64b531b1.jpg',
+  count3: '/assets/aistudio/mach_jetzt_die_3_dc777d9a_e9c67de5.jpg',
+  jungleBg: '/assets/aistudio/Jungle_background_design_request_762f4a89_dd9743c8.jpg',
 } as const;
 
 // Measured inner guide-box coordinates on the normalized 1024x1024 sprite sheets:
@@ -817,22 +826,179 @@ function createFallbackTile(color: string, label: string): SnakeSpriteAsset {
   return { canvas: c, width: CANONICAL_TILE_PX, height: CANONICAL_TILE_PX, cellHeightRatio: 1 };
 }
 
+function isCountdownOuterBackdrop(r: number, g: number, b: number): boolean {
+  const minC = Math.min(r, g, b);
+  const maxC = Math.max(r, g, b);
+  // Strip outer pure white AND soft pale-cyan ground shadow oval while stopping cleanly at the dark slate outline
+  return (minC >= 214 && maxC - minC <= 38) || (minC >= 186 && b >= r && maxC - minC <= 64);
+}
+
+function buildCountdownSpriteDataUrl(
+  img: HTMLImageElement | null,
+  fallbackSrc: string
+): string {
+  if (!img) return fallbackSrc;
+  const workSize = 512;
+  const work = document.createElement('canvas');
+  work.width = workSize;
+  work.height = workSize;
+  const wCtx = work.getContext('2d', { willReadFrequently: true });
+  if (!wCtx) return fallbackSrc;
+
+  wCtx.drawImage(img, 0, 0, workSize, workSize);
+  const imgData = wCtx.getImageData(0, 0, workSize, workSize);
+  const data = imgData.data;
+  const total = workSize * workSize;
+  const isBg = new Uint8Array(total);
+  const queue = new Int32Array(total);
+  let head = 0;
+  let tail = 0;
+
+  const tryEnqueue = (idx: number) => {
+    if (idx < 0 || idx >= total || isBg[idx]) return;
+    const p = idx * 4;
+    if (data[p + 3] < 20 || isCountdownOuterBackdrop(data[p], data[p + 1], data[p + 2])) {
+      isBg[idx] = 1;
+      queue[tail++] = idx;
+    }
+  };
+
+  for (let x = 0; x < workSize; x++) {
+    tryEnqueue(x);
+    tryEnqueue((workSize - 1) * workSize + x);
+  }
+  for (let y = 1; y < workSize - 1; y++) {
+    tryEnqueue(y * workSize);
+    tryEnqueue(y * workSize + (workSize - 1));
+  }
+
+  while (head < tail) {
+    const idx = queue[head++];
+    const x = idx % workSize;
+    const y = (idx - x) / workSize;
+    if (x > 0) tryEnqueue(idx - 1);
+    if (x < workSize - 1) tryEnqueue(idx + 1);
+    if (y > 0) tryEnqueue(idx - workSize);
+    if (y < workSize - 1) tryEnqueue(idx + workSize);
+  }
+
+  for (let i = 0; i < total; i++) {
+    if (isBg[i]) {
+      const p = i * 4;
+      data[p] = 28;
+      data[p + 1] = 55;
+      data[p + 2] = 69;
+      data[p + 3] = 0;
+    }
+  }
+
+  // Soft 1-pass border defringe against dark outline #1c3745
+  for (let y = 1; y < workSize - 1; y++) {
+    for (let x = 1; x < workSize - 1; x++) {
+      const idx = y * workSize + x;
+      const p = idx * 4;
+      if (data[p + 3] === 0) continue;
+      const bordersTrans =
+        data[(idx - 1) * 4 + 3] < 32 ||
+        data[(idx + 1) * 4 + 3] < 32 ||
+        data[(idx - workSize) * 4 + 3] < 32 ||
+        data[(idx + workSize) * 4 + 3] < 32;
+      if (!bordersTrans) continue;
+      const r = data[p];
+      const g = data[p + 1];
+      const b = data[p + 2];
+      const lum = (r + g + b) / 3;
+      const sat = Math.max(r, g, b) - Math.min(r, g, b);
+      if (lum > 180 && sat <= 56) {
+        const factor = Math.max(0, Math.min(1, (226 - lum) / 48));
+        data[p + 3] = Math.round(data[p + 3] * factor);
+        data[p] = Math.round(r * factor + 28 * (1 - factor));
+        data[p + 1] = Math.round(g * factor + 55 * (1 - factor));
+        data[p + 2] = Math.round(b * factor + 69 * (1 - factor));
+      }
+    }
+  }
+
+  wCtx.putImageData(imgData, 0, 0);
+
+  let minX = workSize;
+  let minY = workSize;
+  let maxX = -1;
+  let maxY = -1;
+  for (let y = 0; y < workSize; y++) {
+    for (let x = 0; x < workSize; x++) {
+      if (data[(y * workSize + x) * 4 + 3] > 20) {
+        if (x < minX) minX = x;
+        if (y < minY) minY = y;
+        if (x > maxX) maxX = x;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+
+  if (maxX <= minX || maxY <= minY) return fallbackSrc;
+
+  const bw = maxX - minX + 1;
+  const bh = maxY - minY + 1;
+  const outSize = 320;
+  const maxDim = Math.max(bw, bh);
+  const scale = (outSize * 0.9) / maxDim;
+  const dw = bw * scale;
+  const dh = bh * scale;
+
+  const out = document.createElement('canvas');
+  out.width = outSize;
+  out.height = outSize;
+  const oCtx = out.getContext('2d');
+  if (!oCtx) return fallbackSrc;
+  oCtx.drawImage(
+    work,
+    minX,
+    minY,
+    bw,
+    bh,
+    (outSize - dw) / 2,
+    (outSize - dh) / 2,
+    dw,
+    dh
+  );
+  try {
+    return out.toDataURL('image/png');
+  } catch {
+    return fallbackSrc;
+  }
+}
+
 let cachedPromise: Promise<LoadedSnakeSprites> | null = null;
 
 export function preloadSnakeSprites(): Promise<LoadedSnakeSprites> {
   if (cachedPromise) return cachedPromise;
 
   cachedPromise = (async () => {
-    const [headImg, impactImg, straightImg, cornerImg, tailImg, flaskImg, gridImg] =
-      await Promise.all([
-        loadImageElement(SNAKE_ART_ASSETS.head).catch(() => null),
-        loadImageElement(SNAKE_ART_ASSETS.headImpact).catch(() => null),
-        loadImageElement(SNAKE_ART_ASSETS.straight).catch(() => null),
-        loadImageElement(SNAKE_ART_ASSETS.corner).catch(() => null),
-        loadImageElement(SNAKE_ART_ASSETS.tail).catch(() => null),
-        loadImageElement(SNAKE_ART_ASSETS.flask).catch(() => null),
-        loadImageElement(SNAKE_ART_ASSETS.boardGrid).catch(() => null),
-      ]);
+    const [
+      headImg,
+      impactImg,
+      straightImg,
+      cornerImg,
+      tailImg,
+      flaskImg,
+      gridImg,
+      count1Img,
+      count2Img,
+      count3Img,
+    ] = await Promise.all([
+      loadImageElement(SNAKE_ART_ASSETS.head).catch(() => null),
+      loadImageElement(SNAKE_ART_ASSETS.headImpact).catch(() => null),
+      loadImageElement(SNAKE_ART_ASSETS.straight).catch(() => null),
+      loadImageElement(SNAKE_ART_ASSETS.corner).catch(() => null),
+      loadImageElement(SNAKE_ART_ASSETS.tail).catch(() => null),
+      loadImageElement(SNAKE_ART_ASSETS.flask).catch(() => null),
+      loadImageElement(SNAKE_ART_ASSETS.boardGrid).catch(() => null),
+      loadImageElement(SNAKE_ART_ASSETS.count1).catch(() => null),
+      loadImageElement(SNAKE_ART_ASSETS.count2).catch(() => null),
+      loadImageElement(SNAKE_ART_ASSETS.count3).catch(() => null),
+      loadImageElement(SNAKE_ART_ASSETS.jungleBg).catch(() => null),
+    ]);
 
     const headClosed = headImg
       ? buildClosedHeadTile(headImg)
@@ -854,6 +1020,11 @@ export function preloadSnakeSprites(): Promise<LoadedSnakeSprites> {
       ? buildFlaskSprite(flaskImg)
       : createFallbackTile('#a855f7', 'Kolben');
     const boardGrid = gridImg ? buildBoardGridCanvas(gridImg) : null;
+    const countdownUrls = {
+      1: buildCountdownSpriteDataUrl(count1Img, SNAKE_ART_ASSETS.count1),
+      2: buildCountdownSpriteDataUrl(count2Img, SNAKE_ART_ASSETS.count2),
+      3: buildCountdownSpriteDataUrl(count3Img, SNAKE_ART_ASSETS.count3),
+    };
 
     return {
       headClosed,
@@ -864,6 +1035,7 @@ export function preloadSnakeSprites(): Promise<LoadedSnakeSprites> {
       tail,
       flask,
       boardGrid,
+      countdownUrls,
     };
   })();
 

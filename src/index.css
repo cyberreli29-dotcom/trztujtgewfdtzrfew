@@ -309,6 +309,29 @@
   animation: teacherSubjectAura 2s ease-in-out infinite;
 }
 
+@keyframes snakeCountPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) translateY(10px);
+  }
+  42% {
+    opacity: 1;
+    transform: scale(1.12) translateY(-2px);
+  }
+  75% {
+    opacity: 1;
+    transform: scale(0.98) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-snake-count-pop {
+  animation: snakeCountPop 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .glow-cyber,
   .glow-gold,
@@ -326,7 +349,8 @@
   .animate-quiz-option,
   .animate-quiz-correct,
   .animate-quiz-wrong,
-  .animate-quiz-reveal {
+  .animate-quiz-reveal,
+  .animate-snake-count-pop {
     animation: none !important;
   }
 }

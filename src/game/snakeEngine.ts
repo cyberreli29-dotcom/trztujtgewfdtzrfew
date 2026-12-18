@@ -614,3 +614,19 @@ export function buildSnakeQuizPool(
   }
   return combined;
 }
+
+export const SNAKE_QUIZ_COUNTDOWN_STEP_SEC = 0.44;
+export const SNAKE_QUIZ_COUNTDOWN_TOTAL_SEC = SNAKE_QUIZ_COUNTDOWN_STEP_SEC * 3;
+
+export function resolveCountdownDigit(
+  remainingSec: number,
+  stepSec: number = SNAKE_QUIZ_COUNTDOWN_STEP_SEC
+): 3 | 2 | 1 | null {
+  if (!Number.isFinite(remainingSec) || remainingSec <= 0 || stepSec <= 0) {
+    return null;
+  }
+  if (remainingSec > stepSec * 2) return 3;
+  if (remainingSec > stepSec) return 2;
+  return 1;
+}
+
